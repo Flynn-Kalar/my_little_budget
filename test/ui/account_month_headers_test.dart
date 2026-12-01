@@ -1,3 +1,4 @@
+import 'package:my_little_budget/features/settings/statement_period.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,7 +45,12 @@ void main() {
           }
           await tester.pumpWidget(
             ProviderScope(
-              overrides: [appDatabaseProvider.overrideWithValue(db)],
+              overrides: [
+                appDatabaseProvider.overrideWithValue(db),
+                statementTodayProvider.overrideWithValue(
+                  DateTime(2026, 11, 30),
+                ),
+              ],
               child: MaterialApp(
                 home: Scaffold(
                   body: mobile
@@ -54,6 +60,13 @@ void main() {
               ),
             ),
           );
+          await tester.pumpAndSettle();
+          expect(find.text('2027년 1월'), findsNothing);
+          expect(find.text('2026년 12월'), findsNothing);
+          expect(find.text('2025년 12월'), findsOneWidget);
+          final toggle = find.byKey(const ValueKey('account-planned-toggle'));
+          await tester.ensureVisible(toggle);
+          await tester.tap(toggle);
           await tester.pumpAndSettle();
           expect(find.byType(AccountTransactionMonthHeader), findsNWidgets(3));
           for (final label in ['2027년 1월', '2026년 12월', '2025년 12월']) {

@@ -11,3 +11,16 @@ String formatInvestmentQuantity(double quantity) =>
 
 bool quantityUnitsLte(double left, double right) =>
     quantityUnits(left) <= quantityUnits(right);
+
+double availableSellQuantity({
+  required String ticker,
+  required Map<String, double> holdings,
+  String? originalTicker,
+  double originalSellQuantity = 0,
+}) {
+  final name = ticker.trim();
+  final held =
+      (holdings[name] ?? 0) +
+      (originalTicker == name ? originalSellQuantity : 0);
+  return normalizeQuantity(held < 0 ? 0 : held);
+}

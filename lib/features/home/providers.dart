@@ -9,6 +9,7 @@ import '../../core/date.dart';
 import '../../data/daos/budget_dao.dart';
 import '../../data/daos/transactions_dao.dart';
 import '../../data/providers.dart';
+import '../budget/totals.dart';
 
 final homeMonthProvider =
     StateNotifierProvider<StatementMonthController, String>(
@@ -21,8 +22,9 @@ class HomeOverview {
   final List<BudgetVsActual> budgets;
   final List<TransactionRow> recent;
 
-  int get budget => budgets.fold(0, (sum, row) => sum + row.budgetAmount);
-  int get spent => budgets.fold(0, (sum, row) => sum + row.spentAmount);
+  BudgetTotals get totals => BudgetTotals(budgets);
+  int get budget => totals.budget;
+  int get spent => totals.spent;
   int get remaining => budget - spent;
 }
 

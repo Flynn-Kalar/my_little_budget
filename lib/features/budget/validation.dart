@@ -16,6 +16,7 @@ class BudgetGroupDraft {
     this.accountId,
     this.percentage,
     this.carryForward = false,
+    this.includeInTotal = true,
   });
 
   final String name;
@@ -25,6 +26,7 @@ class BudgetGroupDraft {
   final int? accountId;
   final int? percentage;
   final bool carryForward;
+  final bool includeInTotal;
 }
 
 ValidationResult<BudgetGroupDraft> validateBudgetGroup({
@@ -35,6 +37,7 @@ ValidationResult<BudgetGroupDraft> validateBudgetGroup({
   int? accountId,
   int? percentage,
   bool carryForward = false,
+  bool includeInTotal = true,
 }) {
   final errors = <String, String>{};
 
@@ -71,5 +74,6 @@ ValidationResult<BudgetGroupDraft> validateBudgetGroup({
     percentage: percentage,
     // SPEC: 자산 연동은 잔금 이월 개념 없음 → 강제 false
     carryForward: accountId != null ? false : carryForward,
+    includeInTotal: includeInTotal,
   ));
 }

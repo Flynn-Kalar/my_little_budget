@@ -1,3 +1,4 @@
+import '../../shared/investment_quantity_field.dart';
 import '../../../features/settings/statement_period.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1071,6 +1072,16 @@ class _InvestmentSheetState extends ConsumerState<_InvestmentSheet> {
       heldQuantities[original.ticker] =
           (heldQuantities[original.ticker] ?? 0) + original.quantity;
     }
+    if (_side == 'sell') {
+      final maximum = availableSellQuantity(
+        ticker: ticker,
+        holdings: heldQuantities,
+      );
+      final entered = double.tryParse(_quantity.text.trim());
+      if (entered != null && entered > maximum) {
+        _quantity.text = formatInvestmentQuantity(maximum);
+      }
+    }
     final heldTickers = heldQuantities.keys.toSet();
 
     final result = validateInvestment(
@@ -1143,6 +1154,19 @@ class _InvestmentSheetState extends ConsumerState<_InvestmentSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final holdings = ref.watch(currentHoldingsProvider).asData?.value;
+    final maximum = holdings == null
+        ? null
+        : availableSellQuantity(
+            ticker: _ticker.text,
+            holdings: {for (final h in holdings) h.ticker: h.quantity},
+            originalTicker: widget.investment?.side == 'sell'
+                ? widget.investment!.ticker
+                : null,
+            originalSellQuantity: widget.investment?.side == 'sell'
+                ? widget.investment!.quantity
+                : 0,
+          );
     return Padding(
       padding: EdgeInsets.only(
         left: 16,
@@ -1168,6 +1192,7 @@ class _InvestmentSheetState extends ConsumerState<_InvestmentSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _ticker,
+              onChanged: (_) => setState(() {}),
               enabled: !_busy && !_tickerLocked,
               decoration: const InputDecoration(
                 labelText: '종목명',
@@ -1176,16 +1201,10 @@ class _InvestmentSheetState extends ConsumerState<_InvestmentSheet> {
             ),
             if (!_isDividend) ...[
               const SizedBox(height: 12),
-              TextField(
+              InvestmentQuantityField(
                 controller: _quantity,
                 enabled: !_busy,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: const InputDecoration(
-                  labelText: '수량',
-                  border: OutlineInputBorder(),
-                ),
+                maximum: _side == 'sell' ? maximum : null,
               ),
             ],
             const SizedBox(height: 12),

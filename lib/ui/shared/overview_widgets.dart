@@ -30,6 +30,7 @@ class BudgetOverviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasBudget = overview.budgets.isNotEmpty;
+    final totals = overview.totals;
     final ratio = overview.budget > 0 ? overview.spent / overview.budget : 0.0;
     final color = overview.remaining < 0
         ? context.appExpense
@@ -123,6 +124,11 @@ class BudgetOverviewCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
+          if (totals.excludedCount > 0)
+            Text(
+              totals.exclusionNotice,
+              style: TextStyle(color: context.desktopMuted),
+            ),
           TextButton.icon(
             onPressed: onBudget,
             icon: const Icon(Icons.tune, size: 16),

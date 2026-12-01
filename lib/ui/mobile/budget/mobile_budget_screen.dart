@@ -9,10 +9,12 @@ import '../../../data/daos/budget_dao.dart';
 import '../../../data/database.dart';
 import '../../../data/providers.dart';
 import '../../../features/budget/validation.dart';
+import '../../../features/budget/totals.dart';
 import 'package:my_little_budget/features/budget/providers.dart';
 import '../mobile_widgets.dart';
 import '../../shared/bulk_manage_button.dart';
 import '../../shared/daily_budget_guidance.dart';
+import '../../shared/budget_total_switch.dart';
 
 class MobileBudgetScreen extends ConsumerWidget {
   const MobileBudgetScreen({super.key});
@@ -162,9 +164,10 @@ class _BudgetTotal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final budget = rows.fold<int>(0, (sum, row) => sum + row.budgetAmount);
-    final spent = rows.fold<int>(0, (sum, row) => sum + row.spentAmount);
-    final remain = budget - spent;
+    final totals = BudgetTotals(rows);
+    final budget = totals.budget;
+    final spent = totals.spent;
+    final remain = totals.remaining;
     final income = context.appIncome;
     final expense = context.appExpense;
 
@@ -178,6 +181,10 @@ class _BudgetTotal extends StatelessWidget {
             value: formatKRW(remain),
             valueColor: remain < 0 ? expense : income,
           ),
+          if (totals.excludedCount > 0) ...[
+            const SizedBox(height: 8),
+            Text(totals.exclusionNotice),
+          ],
         ],
       ),
     );
@@ -226,6 +233,7 @@ class _BudgetCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (!row.includeInTotal) const Chip(label: Text('전체 예산 제외')),
             const SizedBox(height: 4),
             Text(
               '${formatKRW(row.budgetAmount)} · ${formatKRW(row.spentAmount)} 사용 · ${row.usagePercent}%',
@@ -306,6 +314,7 @@ class _BudgetGroupSheetState extends ConsumerState<_BudgetGroupSheet> {
   late int? _accountId = widget.row?.accountId;
   late bool _accountLinked = widget.row?.accountId != null;
   late bool _carryForward = widget.row?.carryForward ?? false;
+  late bool _includeInTotal = widget.row?.includeInTotal ?? true;
   bool _busy = false;
 
   bool get _isEdit => widget.row != null;
@@ -355,6 +364,7 @@ class _BudgetGroupSheetState extends ConsumerState<_BudgetGroupSheet> {
           await dao.updateBudgetGroupCarryForward(row.groupId, _carryForward);
           await _syncCategories(dao, row, _categoryIds);
         }
+        await dao.updateBudgetGroupIncludeInTotal(row.groupId, _includeInTotal);
       } else {
         final result = validateBudgetGroup(
           name: _name.text,
@@ -363,6 +373,7 @@ class _BudgetGroupSheetState extends ConsumerState<_BudgetGroupSheet> {
           categoryIds: _categoryIds.toList(),
           accountId: _isAccountLinked ? _accountId : null,
           carryForward: _carryForward,
+          includeInTotal: _includeInTotal,
         );
         if (result.isFail) {
           _showSnack(result.errors.values.first);
@@ -376,6 +387,7 @@ class _BudgetGroupSheetState extends ConsumerState<_BudgetGroupSheet> {
           categoryIds: draft.categoryIds,
           accountId: draft.accountId,
           carryForward: draft.carryForward,
+          includeInTotal: draft.includeInTotal,
         );
       }
 
@@ -467,6 +479,12 @@ class _BudgetGroupSheetState extends ConsumerState<_BudgetGroupSheet> {
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             const SizedBox(height: 12),
+            BudgetTotalSwitch(
+              value: _includeInTotal,
+              onChanged: _busy
+                  ? null
+                  : (value) => setState(() => _includeInTotal = value),
+            ),
             SwitchListTile(
               value: _accountLinked,
               onChanged: _busy

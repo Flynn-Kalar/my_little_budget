@@ -430,6 +430,10 @@ WHERE uuid = ?
             }.contains(column)) {
           continue; // Older clients preserve account settings; new rows use NULL.
         }
+        if (entity == 'budget_groups' && column == 'include_in_total') {
+          // Old clients preserve the local choice; new rows default to true.
+          continue;
+        }
         if ((entity == 'recurring_transactions' || entity == 'notes') &&
             column == 'sort_order') {
           continue; // Older clients preserve the local order; new rows use zero.
@@ -872,6 +876,7 @@ const _payloadColumns = <String, List<String>>{
     'amount',
     'adjustment',
     'carry_forward',
+    'include_in_total',
     'percentage',
     'created_at',
   ],
@@ -947,7 +952,7 @@ const _boolColumns = <String, Set<String>>{
   'accounts': {'exclude_from_total', 'is_investment'},
   'categories': {},
   'transactions': {},
-  'budget_groups': {'carry_forward'},
+  'budget_groups': {'carry_forward', 'include_in_total'},
   'monthly_income': {},
   'investments': {},
   'recurring_transactions': {'active', 'include_non_business_days'},

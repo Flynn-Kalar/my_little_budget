@@ -15,6 +15,7 @@ import '../../shared/amount_input_formatter.dart';
 import '../page_back_button.dart';
 import 'widgets/budget_read_only_content.dart';
 import '../../shared/bulk_manage_button.dart';
+import '../../shared/budget_total_switch.dart';
 
 class BudgetScreen extends ConsumerWidget {
   const BudgetScreen({super.key});
@@ -494,6 +495,7 @@ class _BudgetGroupModeDialogState
   _BudgetGroupMode _mode = _BudgetGroupMode.fixed;
   int? _accountId;
   bool _carryForward = false;
+  bool _includeInTotal = true;
   bool _busy = false;
 
   @override
@@ -519,6 +521,7 @@ class _BudgetGroupModeDialogState
       carryForward: _mode == _BudgetGroupMode.accountLinked
           ? false
           : _carryForward,
+      includeInTotal: _includeInTotal,
     );
     if (result.isFail) {
       _showSnack(result.errors.values.first);
@@ -538,6 +541,7 @@ class _BudgetGroupModeDialogState
             accountId: draft.accountId,
             percentage: draft.percentage,
             carryForward: draft.carryForward,
+            includeInTotal: draft.includeInTotal,
           );
       if (!mounted) return;
       refreshBudget(ref);
@@ -598,6 +602,12 @@ class _BudgetGroupModeDialogState
                       }),
               ),
               SizedBox(height: 12),
+              BudgetTotalSwitch(
+                value: _includeInTotal,
+                onChanged: _busy
+                    ? null
+                    : (value) => setState(() => _includeInTotal = value),
+              ),
               if (_mode == _BudgetGroupMode.fixed) ...[
                 TextField(
                   controller: _amount,
@@ -921,6 +931,7 @@ class _BudgetGroupModeEditDialogState
   late final Set<int> _categoryIds;
   late int? _accountId = widget.row.accountId;
   late bool _carryForward = widget.row.carryForward;
+  late bool _includeInTotal = widget.row.includeInTotal;
   bool _busy = false;
 
   _BudgetGroupMode get _mode => _modeForRow(widget.row);
@@ -985,6 +996,10 @@ class _BudgetGroupModeEditDialogState
       if (_mode == _BudgetGroupMode.accountLinked) {
         await dao.updateBudgetGroupAccount(widget.row.groupId, _accountId!);
       }
+      await dao.updateBudgetGroupIncludeInTotal(
+        widget.row.groupId,
+        _includeInTotal,
+      );
       if (!mounted) return;
       refreshBudget(ref);
       Navigator.pop(context);
@@ -1029,6 +1044,12 @@ class _BudgetGroupModeEditDialogState
             children: [
               BudgetInfoChip(label: _mode.label),
               SizedBox(height: 12),
+              BudgetTotalSwitch(
+                value: _includeInTotal,
+                onChanged: _busy
+                    ? null
+                    : (value) => setState(() => _includeInTotal = value),
+              ),
               if (_mode == _BudgetGroupMode.fixed) ...[
                 TextField(
                   controller: _amount,

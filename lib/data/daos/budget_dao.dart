@@ -35,6 +35,7 @@ class BudgetGroupRow {
     required this.amount,
     required this.adjustment,
     required this.carryForward,
+    this.includeInTotal = true,
     required this.accountId,
     required this.accountName,
     required this.accountColor,
@@ -47,6 +48,7 @@ class BudgetGroupRow {
   final int amount;
   final int adjustment;
   final bool carryForward;
+  final bool includeInTotal;
   final int? accountId;
   final String? accountName;
   final String? accountColor;
@@ -63,6 +65,7 @@ class BudgetVsActual {
     required this.baseAmount,
     required this.adjustment,
     required this.carryForward,
+    this.includeInTotal = true,
     required this.spentAmount,
     required this.usagePercent,
     required this.incomePercentage,
@@ -78,6 +81,7 @@ class BudgetVsActual {
   final int baseAmount;
   final int adjustment;
   final bool carryForward;
+  final bool includeInTotal;
   final int spentAmount;
   final int usagePercent; // 사용률 %
   final int? incomePercentage; // % 모드 비율
@@ -152,7 +156,7 @@ class BudgetDao extends DatabaseAccessor<AppDatabase> with _$BudgetDaoMixin {
   Future<List<BudgetGroupRow>> listBudgetGroups(String month) async {
     final rows = await customSelect(
       '''
-      SELECT g.id, g.name, g.month, g.amount, g.adjustment, g.carry_forward,
+      SELECT g.id, g.name, g.month, g.amount, g.adjustment, g.carry_forward, g.include_in_total,
         g.account_id, g.percentage, a.name AS account_name, a.color AS account_color
       FROM budget_groups g
       LEFT JOIN accounts a ON a.id = g.account_id
@@ -194,6 +198,7 @@ class BudgetDao extends DatabaseAccessor<AppDatabase> with _$BudgetDaoMixin {
         amount: r.read<int>('amount'),
         adjustment: r.read<int>('adjustment'),
         carryForward: r.read<int>('carry_forward') != 0,
+        includeInTotal: r.read<int>('include_in_total') != 0,
         accountId: r.readNullable<int>('account_id'),
         accountName: r.readNullable<String>('account_name'),
         accountColor: r.readNullable<String>('account_color'),
@@ -213,6 +218,7 @@ class BudgetDao extends DatabaseAccessor<AppDatabase> with _$BudgetDaoMixin {
     int? accountId,
     int? percentage,
     bool carryForward = false,
+    bool includeInTotal = true,
   }) async {
     return transaction(() async {
       final storedAmount = percentage != null ? 0 : amount;
@@ -225,6 +231,7 @@ class BudgetDao extends DatabaseAccessor<AppDatabase> with _$BudgetDaoMixin {
           accountId: Value(accountId),
           percentage: Value(percentage),
           carryForward: Value(effectiveCarry),
+          includeInTotal: Value(includeInTotal),
         ),
       );
       if (accountId == null) {
@@ -269,6 +276,9 @@ class BudgetDao extends DatabaseAccessor<AppDatabase> with _$BudgetDaoMixin {
 
   Future<void> updateBudgetGroupCarryForward(int groupId, bool carryForward) =>
       _patch(groupId, BudgetGroupsCompanion(carryForward: Value(carryForward)));
+
+  Future<void> updateBudgetGroupIncludeInTotal(int groupId, bool includeInTotal) =>
+      _patch(groupId, BudgetGroupsCompanion(includeInTotal: Value(includeInTotal)));
 
   Future<void> _patch(int groupId, BudgetGroupsCompanion patch) async {
     await (update(budgetGroups)..where((g) => g.id.equals(groupId))).write(
@@ -391,6 +401,7 @@ class BudgetDao extends DatabaseAccessor<AppDatabase> with _$BudgetDaoMixin {
           baseAmount: baseAmount,
           adjustment: adjustment,
           carryForward: g.carryForward,
+          includeInTotal: g.includeInTotal,
           spentAmount: spentAmount,
           usagePercent: usagePercent(spent: spentAmount, budget: budgetAmount),
           incomePercentage: g.percentage,
@@ -637,6 +648,7 @@ class BudgetDao extends DatabaseAccessor<AppDatabase> with _$BudgetDaoMixin {
               amount: 0,
               adjustment: const Value(0),
               carryForward: const Value(false),
+              includeInTotal: Value(sg.includeInTotal),
               accountId: Value(sg.accountId),
             ),
           );
@@ -659,6 +671,7 @@ class BudgetDao extends DatabaseAccessor<AppDatabase> with _$BudgetDaoMixin {
             amount: newAmount,
             adjustment: Value(newAdjustment),
             carryForward: Value(sg.carryForward),
+            includeInTotal: Value(sg.includeInTotal),
             percentage: Value(sg.incomePercentage),
           ),
         );

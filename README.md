@@ -4,8 +4,8 @@
 
 ## 공개 버전과 개발 상태
 
-- 최신 GitHub 공개 사전 릴리스: **`1.0.0-rc.17+66`** ([릴리스와 변경 내역](https://github.com/Flynn-Kalar/my_little_budget/releases/tag/v1.0.0-rc.17))
-- 아래의 일반 기능·설치 안내는 공개된 rc.17을 기준으로 합니다.
+- 최신 GitHub 공개 사전 릴리스: **`1.0.0-rc.21+70`** ([릴리스와 변경 내역](https://github.com/Flynn-Kalar/my_little_budget/releases/tag/v1.0.0-rc.21))
+- 아래의 일반 기능·설치 안내는 공개된 rc.21을 기준으로 합니다.
 - GitHub의 Android AAB 공개와 Google Play 배포는 별개입니다. Play 스토어에서 제공하는 버전은 배포 트랙에 따라 다를 수 있습니다.
 
 | 구분 | 상태 |
@@ -25,15 +25,17 @@ rc.16에서는 다중 선택 도구의 하단 겹침, 태그 카테고리의 수
 
 rc.17에서는 입력 중 예산·하루 사용 가능액 미리보기와 예산 이동을 추가했습니다. 모바일 메모는 항상 표시하고 날짜·시간은 접으며, 선택한 카테고리의 태그만 자동으로 펼칩니다. 백업·복원 공통 처리와 내부 파일 구조도 정리했습니다.
 
+rc.18~20에서는 계좌 연동 저축 목표, 자금 용도, 카드 청구 일정·할부와 마감일 포함 집계를 추가했습니다. rc.21에서는 예산 그룹의 전체 합계 포함 여부를 선택하고, 계좌의 예정 거래를 접어 볼 수 있습니다. 투자 매도 수량의 최대 입력과 보유 수량 제한도 개선했습니다.
+
 ## Windows 버전 설치
 
-**[Windows Setup 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.17/MyLittleBudget-Setup-1.0.0-rc.17.exe)** · **[Windows Update 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.17/MyLittleBudget-Update-1.0.0-rc.17.exe)** · **[Android AAB 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.17/MyLittleBudget-Android-1.0.0-rc.17.aab)**
+**[Windows Setup 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.21/MyLittleBudget-Setup-1.0.0-rc.21.exe)** · **[Windows Update 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.21/MyLittleBudget-Update-1.0.0-rc.21.exe)** · **[Android AAB 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.21/MyLittleBudget-Android-1.0.0-rc.21.aab)**
 
-1. 처음 설치할 때는 `MyLittleBudget-Setup-1.0.0-rc.17.exe`, 기존 앱을 업데이트할 때는 `MyLittleBudget-Update-1.0.0-rc.17.exe`를 내려받습니다.
+1. 처음 설치할 때는 `MyLittleBudget-Setup-1.0.0-rc.21.exe`, 기존 앱을 업데이트할 때는 `MyLittleBudget-Update-1.0.0-rc.21.exe`를 내려받습니다.
 2. Setup 파일을 실행하고 설치 안내를 따릅니다.
 3. 설치가 끝나면 시작 메뉴의 `나만의 작은 가계부`를 실행합니다.
 
-사용자별 `%LOCALAPPDATA%\Programs\MyLittleBudget`에 설치되므로 관리자 권한이 필요하지 않습니다. 기존 설치와 같은 AppId 및 데이터 저장 위치를 사용해 업그레이드합니다. 두 EXE는 파일명만 다른 동일한 전체 설치 패키지이며 [SHA256SUMS.txt](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.17/SHA256SUMS.txt)로 검증할 수 있습니다.
+사용자별 `%LOCALAPPDATA%\Programs\MyLittleBudget`에 설치되므로 관리자 권한이 필요하지 않습니다. 기존 설치와 같은 AppId 및 데이터 저장 위치를 사용해 업그레이드합니다. 두 EXE는 파일명만 다른 동일한 전체 설치 패키지이며 [SHA256SUMS.txt](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.21/SHA256SUMS.txt)로 검증할 수 있습니다.
 
 Android AAB는 Google Play 업로드용 번들입니다. 휴대전화에서 직접 설치하는 APK 파일과는 다릅니다.
 
@@ -182,8 +184,8 @@ release 빌드와 Setup 생성을 한 번에 실행:
 설치·업데이트 산출물:
 
 ```text
-installer\output\MyLittleBudget-Setup-1.0.0-rc.17.exe
-installer\output\MyLittleBudget-Update-1.0.0-rc.17.exe
+installer\output\MyLittleBudget-Setup-1.0.0-rc.21.exe
+installer\output\MyLittleBudget-Update-1.0.0-rc.21.exe
 installer\output\SHA256SUMS.txt
 ```
 

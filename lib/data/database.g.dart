@@ -2772,6 +2772,21 @@ class $BudgetGroupsTable extends BudgetGroups
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _includeInTotalMeta = const VerificationMeta(
+    'includeInTotal',
+  );
+  @override
+  late final GeneratedColumn<bool> includeInTotal = GeneratedColumn<bool>(
+    'include_in_total',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("include_in_total" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _accountIdMeta = const VerificationMeta(
     'accountId',
   );
@@ -2853,6 +2868,7 @@ class $BudgetGroupsTable extends BudgetGroups
     amount,
     adjustment,
     carryForward,
+    includeInTotal,
     accountId,
     percentage,
     createdAt,
@@ -2917,6 +2933,15 @@ class $BudgetGroupsTable extends BudgetGroups
         carryForward.isAcceptableOrUnknown(
           data['carry_forward']!,
           _carryForwardMeta,
+        ),
+      );
+    }
+    if (data.containsKey('include_in_total')) {
+      context.handle(
+        _includeInTotalMeta,
+        includeInTotal.isAcceptableOrUnknown(
+          data['include_in_total']!,
+          _includeInTotalMeta,
         ),
       );
     }
@@ -2993,6 +3018,10 @@ class $BudgetGroupsTable extends BudgetGroups
         DriftSqlType.bool,
         data['${effectivePrefix}carry_forward'],
       )!,
+      includeInTotal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}include_in_total'],
+      )!,
       accountId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}account_id'],
@@ -3034,6 +3063,7 @@ class BudgetGroup extends DataClass implements Insertable<BudgetGroup> {
   final int amount;
   final int adjustment;
   final bool carryForward;
+  final bool includeInTotal;
   final int? accountId;
   final int? percentage;
   final String createdAt;
@@ -3048,6 +3078,7 @@ class BudgetGroup extends DataClass implements Insertable<BudgetGroup> {
     required this.amount,
     required this.adjustment,
     required this.carryForward,
+    required this.includeInTotal,
     this.accountId,
     this.percentage,
     required this.createdAt,
@@ -3065,6 +3096,7 @@ class BudgetGroup extends DataClass implements Insertable<BudgetGroup> {
     map['amount'] = Variable<int>(amount);
     map['adjustment'] = Variable<int>(adjustment);
     map['carry_forward'] = Variable<bool>(carryForward);
+    map['include_in_total'] = Variable<bool>(includeInTotal);
     if (!nullToAbsent || accountId != null) {
       map['account_id'] = Variable<int>(accountId);
     }
@@ -3089,6 +3121,7 @@ class BudgetGroup extends DataClass implements Insertable<BudgetGroup> {
       amount: Value(amount),
       adjustment: Value(adjustment),
       carryForward: Value(carryForward),
+      includeInTotal: Value(includeInTotal),
       accountId: accountId == null && nullToAbsent
           ? const Value.absent()
           : Value(accountId),
@@ -3117,6 +3150,7 @@ class BudgetGroup extends DataClass implements Insertable<BudgetGroup> {
       amount: serializer.fromJson<int>(json['amount']),
       adjustment: serializer.fromJson<int>(json['adjustment']),
       carryForward: serializer.fromJson<bool>(json['carryForward']),
+      includeInTotal: serializer.fromJson<bool>(json['includeInTotal']),
       accountId: serializer.fromJson<int?>(json['accountId']),
       percentage: serializer.fromJson<int?>(json['percentage']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
@@ -3136,6 +3170,7 @@ class BudgetGroup extends DataClass implements Insertable<BudgetGroup> {
       'amount': serializer.toJson<int>(amount),
       'adjustment': serializer.toJson<int>(adjustment),
       'carryForward': serializer.toJson<bool>(carryForward),
+      'includeInTotal': serializer.toJson<bool>(includeInTotal),
       'accountId': serializer.toJson<int?>(accountId),
       'percentage': serializer.toJson<int?>(percentage),
       'createdAt': serializer.toJson<String>(createdAt),
@@ -3153,6 +3188,7 @@ class BudgetGroup extends DataClass implements Insertable<BudgetGroup> {
     int? amount,
     int? adjustment,
     bool? carryForward,
+    bool? includeInTotal,
     Value<int?> accountId = const Value.absent(),
     Value<int?> percentage = const Value.absent(),
     String? createdAt,
@@ -3167,6 +3203,7 @@ class BudgetGroup extends DataClass implements Insertable<BudgetGroup> {
     amount: amount ?? this.amount,
     adjustment: adjustment ?? this.adjustment,
     carryForward: carryForward ?? this.carryForward,
+    includeInTotal: includeInTotal ?? this.includeInTotal,
     accountId: accountId.present ? accountId.value : this.accountId,
     percentage: percentage.present ? percentage.value : this.percentage,
     createdAt: createdAt ?? this.createdAt,
@@ -3187,6 +3224,9 @@ class BudgetGroup extends DataClass implements Insertable<BudgetGroup> {
       carryForward: data.carryForward.present
           ? data.carryForward.value
           : this.carryForward,
+      includeInTotal: data.includeInTotal.present
+          ? data.includeInTotal.value
+          : this.includeInTotal,
       accountId: data.accountId.present ? data.accountId.value : this.accountId,
       percentage: data.percentage.present
           ? data.percentage.value
@@ -3210,6 +3250,7 @@ class BudgetGroup extends DataClass implements Insertable<BudgetGroup> {
           ..write('amount: $amount, ')
           ..write('adjustment: $adjustment, ')
           ..write('carryForward: $carryForward, ')
+          ..write('includeInTotal: $includeInTotal, ')
           ..write('accountId: $accountId, ')
           ..write('percentage: $percentage, ')
           ..write('createdAt: $createdAt, ')
@@ -3229,6 +3270,7 @@ class BudgetGroup extends DataClass implements Insertable<BudgetGroup> {
     amount,
     adjustment,
     carryForward,
+    includeInTotal,
     accountId,
     percentage,
     createdAt,
@@ -3247,6 +3289,7 @@ class BudgetGroup extends DataClass implements Insertable<BudgetGroup> {
           other.amount == this.amount &&
           other.adjustment == this.adjustment &&
           other.carryForward == this.carryForward &&
+          other.includeInTotal == this.includeInTotal &&
           other.accountId == this.accountId &&
           other.percentage == this.percentage &&
           other.createdAt == this.createdAt &&
@@ -3263,6 +3306,7 @@ class BudgetGroupsCompanion extends UpdateCompanion<BudgetGroup> {
   final Value<int> amount;
   final Value<int> adjustment;
   final Value<bool> carryForward;
+  final Value<bool> includeInTotal;
   final Value<int?> accountId;
   final Value<int?> percentage;
   final Value<String> createdAt;
@@ -3277,6 +3321,7 @@ class BudgetGroupsCompanion extends UpdateCompanion<BudgetGroup> {
     this.amount = const Value.absent(),
     this.adjustment = const Value.absent(),
     this.carryForward = const Value.absent(),
+    this.includeInTotal = const Value.absent(),
     this.accountId = const Value.absent(),
     this.percentage = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -3292,6 +3337,7 @@ class BudgetGroupsCompanion extends UpdateCompanion<BudgetGroup> {
     required int amount,
     this.adjustment = const Value.absent(),
     this.carryForward = const Value.absent(),
+    this.includeInTotal = const Value.absent(),
     this.accountId = const Value.absent(),
     this.percentage = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -3309,6 +3355,7 @@ class BudgetGroupsCompanion extends UpdateCompanion<BudgetGroup> {
     Expression<int>? amount,
     Expression<int>? adjustment,
     Expression<bool>? carryForward,
+    Expression<bool>? includeInTotal,
     Expression<int>? accountId,
     Expression<int>? percentage,
     Expression<String>? createdAt,
@@ -3324,6 +3371,7 @@ class BudgetGroupsCompanion extends UpdateCompanion<BudgetGroup> {
       if (amount != null) 'amount': amount,
       if (adjustment != null) 'adjustment': adjustment,
       if (carryForward != null) 'carry_forward': carryForward,
+      if (includeInTotal != null) 'include_in_total': includeInTotal,
       if (accountId != null) 'account_id': accountId,
       if (percentage != null) 'percentage': percentage,
       if (createdAt != null) 'created_at': createdAt,
@@ -3341,6 +3389,7 @@ class BudgetGroupsCompanion extends UpdateCompanion<BudgetGroup> {
     Value<int>? amount,
     Value<int>? adjustment,
     Value<bool>? carryForward,
+    Value<bool>? includeInTotal,
     Value<int?>? accountId,
     Value<int?>? percentage,
     Value<String>? createdAt,
@@ -3356,6 +3405,7 @@ class BudgetGroupsCompanion extends UpdateCompanion<BudgetGroup> {
       amount: amount ?? this.amount,
       adjustment: adjustment ?? this.adjustment,
       carryForward: carryForward ?? this.carryForward,
+      includeInTotal: includeInTotal ?? this.includeInTotal,
       accountId: accountId ?? this.accountId,
       percentage: percentage ?? this.percentage,
       createdAt: createdAt ?? this.createdAt,
@@ -3389,6 +3439,9 @@ class BudgetGroupsCompanion extends UpdateCompanion<BudgetGroup> {
     if (carryForward.present) {
       map['carry_forward'] = Variable<bool>(carryForward.value);
     }
+    if (includeInTotal.present) {
+      map['include_in_total'] = Variable<bool>(includeInTotal.value);
+    }
     if (accountId.present) {
       map['account_id'] = Variable<int>(accountId.value);
     }
@@ -3420,6 +3473,7 @@ class BudgetGroupsCompanion extends UpdateCompanion<BudgetGroup> {
           ..write('amount: $amount, ')
           ..write('adjustment: $adjustment, ')
           ..write('carryForward: $carryForward, ')
+          ..write('includeInTotal: $includeInTotal, ')
           ..write('accountId: $accountId, ')
           ..write('percentage: $percentage, ')
           ..write('createdAt: $createdAt, ')
@@ -15788,6 +15842,7 @@ typedef $$BudgetGroupsTableCreateCompanionBuilder =
       required int amount,
       Value<int> adjustment,
       Value<bool> carryForward,
+      Value<bool> includeInTotal,
       Value<int?> accountId,
       Value<int?> percentage,
       Value<String> createdAt,
@@ -15804,6 +15859,7 @@ typedef $$BudgetGroupsTableUpdateCompanionBuilder =
       Value<int> amount,
       Value<int> adjustment,
       Value<bool> carryForward,
+      Value<bool> includeInTotal,
       Value<int?> accountId,
       Value<int?> percentage,
       Value<String> createdAt,
@@ -15905,6 +15961,11 @@ class $$BudgetGroupsTableFilterComposer
 
   ColumnFilters<bool> get carryForward => $composableBuilder(
     column: $table.carryForward,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get includeInTotal => $composableBuilder(
+    column: $table.includeInTotal,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16027,6 +16088,11 @@ class $$BudgetGroupsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get includeInTotal => $composableBuilder(
+    column: $table.includeInTotal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get percentage => $composableBuilder(
     column: $table.percentage,
     builder: (column) => ColumnOrderings(column),
@@ -16107,6 +16173,11 @@ class $$BudgetGroupsTableAnnotationComposer
 
   GeneratedColumn<bool> get carryForward => $composableBuilder(
     column: $table.carryForward,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get includeInTotal => $composableBuilder(
+    column: $table.includeInTotal,
     builder: (column) => column,
   );
 
@@ -16217,6 +16288,7 @@ class $$BudgetGroupsTableTableManager
                 Value<int> amount = const Value.absent(),
                 Value<int> adjustment = const Value.absent(),
                 Value<bool> carryForward = const Value.absent(),
+                Value<bool> includeInTotal = const Value.absent(),
                 Value<int?> accountId = const Value.absent(),
                 Value<int?> percentage = const Value.absent(),
                 Value<String> createdAt = const Value.absent(),
@@ -16231,6 +16303,7 @@ class $$BudgetGroupsTableTableManager
                 amount: amount,
                 adjustment: adjustment,
                 carryForward: carryForward,
+                includeInTotal: includeInTotal,
                 accountId: accountId,
                 percentage: percentage,
                 createdAt: createdAt,
@@ -16247,6 +16320,7 @@ class $$BudgetGroupsTableTableManager
                 required int amount,
                 Value<int> adjustment = const Value.absent(),
                 Value<bool> carryForward = const Value.absent(),
+                Value<bool> includeInTotal = const Value.absent(),
                 Value<int?> accountId = const Value.absent(),
                 Value<int?> percentage = const Value.absent(),
                 Value<String> createdAt = const Value.absent(),
@@ -16261,6 +16335,7 @@ class $$BudgetGroupsTableTableManager
                 amount: amount,
                 adjustment: adjustment,
                 carryForward: carryForward,
+                includeInTotal: includeInTotal,
                 accountId: accountId,
                 percentage: percentage,
                 createdAt: createdAt,

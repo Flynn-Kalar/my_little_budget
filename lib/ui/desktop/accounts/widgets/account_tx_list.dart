@@ -1,3 +1,4 @@
+import '../../../shared/account_transaction_sections.dart';
 import '../../../shared/category_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,38 +77,53 @@ class AccountTxList extends ConsumerWidget {
               );
             }
 
-            // Keep the existing descending row order within month/day groups.
-            final months = <String, Map<String, List<TransactionRow>>>{};
-            for (final r in rows) {
-              final days = months[r.occurredOn.substring(0, 7)] ??= {};
-              (days[r.occurredOn] ??= []).add(r);
-            }
-
             return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final month in months.entries) ...[
-                  AccountTransactionMonthHeader(
-                    key: ValueKey('desktop-account-month-${month.key}'),
-                    monthKey: month.key,
-                  ),
-                  for (final entry in month.value.entries) ...[
-                    Padding(
-                      padding: const EdgeInsets.only(top: 16, bottom: 6),
-                      child: Text(
-                        _dateHeader(entry.key),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: context.desktopMuted,
-                        ),
-                      ),
-                    ),
-                    for (final row in entry.value)
-                      _TxRowItem(row: row, accountId: accountId),
-                  ],
-                ],
-                SizedBox(height: 20),
+                AccountTransactionSections(
+                  key: ValueKey(accountId),
+                  rows: rows,
+                  builder: (rows) {
+                    // Keep the existing descending row order within month/day groups.
+                    final months =
+                        <String, Map<String, List<TransactionRow>>>{};
+                    for (final r in rows) {
+                      final days = months[r.occurredOn.substring(0, 7)] ??= {};
+                      (days[r.occurredOn] ??= []).add(r);
+                    }
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final month in months.entries) ...[
+                          AccountTransactionMonthHeader(
+                            key: ValueKey('desktop-account-month-${month.key}'),
+                            monthKey: month.key,
+                          ),
+                          for (final entry in month.value.entries) ...[
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: 16,
+                                bottom: 6,
+                              ),
+                              child: Text(
+                                _dateHeader(entry.key),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: context.desktopMuted,
+                                ),
+                              ),
+                            ),
+                            for (final row in entry.value)
+                              _TxRowItem(row: row, accountId: accountId),
+                          ],
+                        ],
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 20),
                 _InitialBalanceRow(initialBalance: initialBalance),
               ],
             );

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/money.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../data/daos/budget_dao.dart';
+import '../../../../features/budget/totals.dart';
 import '../../../shared/daily_budget_guidance.dart';
 
 class BudgetReadOnlyContent extends StatelessWidget {
@@ -73,16 +74,16 @@ class DesktopBudgetOverview extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final totalBudget = rows.fold<int>(0, (sum, row) => sum + row.budgetAmount);
-    final totalSpent = rows.fold<int>(0, (sum, row) => sum + row.spentAmount);
+    final totals = BudgetTotals(rows);
     final hasGuidance =
         rows.isNotEmpty &&
         month.compareTo(ref.watch(currentStatementMonthProvider)) >= 0;
     Widget summary({bool stretch = false}) => BudgetSummary(
       key: const ValueKey('desktop-budget-summary'),
-      totalBudget: totalBudget,
-      totalSpent: totalSpent,
-      remaining: totalBudget - totalSpent,
+      totalBudget: totals.budget,
+      totalSpent: totals.spent,
+      remaining: totals.remaining,
+      exclusionNotice: totals.excludedCount > 0 ? totals.exclusionNotice : null,
       stretch: stretch,
     );
     final guidance = DailyBudgetGuidance(
@@ -128,12 +129,14 @@ class BudgetSummary extends StatelessWidget {
     required this.totalSpent,
     required this.remaining,
     this.stretch = false,
+    this.exclusionNotice,
   });
 
   final int totalBudget;
   final int totalSpent;
   final int remaining;
   final bool stretch;
+  final String? exclusionNotice;
 
   @override
   Widget build(BuildContext context) {
@@ -164,6 +167,10 @@ class BudgetSummary extends StatelessWidget {
         for (var i = 0; i < tiles.length; i++) ...[
           if (i > 0) const SizedBox(height: 8),
           if (stretch) Expanded(child: tiles[i]) else tiles[i],
+        ],
+        if (exclusionNotice != null) ...[
+          const SizedBox(height: 8),
+          Text(exclusionNotice!, style: TextStyle(color: context.desktopMuted)),
         ],
       ],
     );
@@ -229,7 +236,7 @@ class BudgetGroupCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final overBudget = row.spentAmount > row.budgetAmount;
     final progress = row.budgetAmount <= 0
-        ? null
+        ? 0.0
         : (row.spentAmount / row.budgetAmount).clamp(0.0, 1.0);
 
     final remaining = row.budgetAmount - row.spentAmount;
@@ -260,6 +267,8 @@ class BudgetGroupCard extends StatelessWidget {
                       runSpacing: 6,
                       children: [
                         _ModeChip(row: row),
+                        if (!row.includeInTotal)
+                          const BudgetInfoChip(label: '전체 예산 제외'),
                         if (row.adjustment != 0)
                           BudgetInfoChip(
                             label: '조정 ${formatKRW(row.adjustment)}',

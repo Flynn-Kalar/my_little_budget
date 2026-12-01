@@ -1,3 +1,4 @@
+import '../../shared/investment_quantity_field.dart';
 import '../../../features/settings/statement_period.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -702,10 +703,11 @@ class _HoldingInlineFormState extends ConsumerState<_HoldingInlineForm> {
             ),
             SizedBox(height: 10),
             if (_isSell) ...[
-              _QuantityField(
+              InvestmentQuantityField(
                 controller: _quantity,
                 focusNode: _quantityFocus,
                 label: '매도 수량',
+                maximum: widget.holding.quantity,
                 enabled: !_busy,
                 textInputAction: TextInputAction.next,
                 onSubmitted: (_) => _totalAmountFocus.requestFocus(),
@@ -1299,6 +1301,25 @@ class _InvestmentCreateDialogState
     FocusScope.of(context).unfocus();
     setState(() => _busy = true);
     try {
+      final holdings = await ref.read(currentHoldingsProvider.future);
+      final heldQuantities = {
+        for (final holding in holdings) holding.ticker: holding.quantity,
+      };
+      final original = widget.investment;
+      if (original != null && original.side == 'sell') {
+        heldQuantities[original.ticker] =
+            (heldQuantities[original.ticker] ?? 0) + original.quantity;
+      }
+      if (_side == 'sell') {
+        final maximum = availableSellQuantity(
+          ticker: _ticker.text,
+          holdings: heldQuantities,
+        );
+        final entered = double.tryParse(_quantity.text.trim());
+        if (entered != null && entered > maximum) {
+          _quantity.text = formatInvestmentQuantity(maximum);
+        }
+      }
       final rawQuantity = double.tryParse(_quantity.text.trim());
       final quantity = rawQuantity == null
           ? null
@@ -1319,15 +1340,6 @@ class _InvestmentCreateDialogState
         return;
       }
 
-      final holdings = await ref.read(currentHoldingsProvider.future);
-      final heldQuantities = {
-        for (final holding in holdings) holding.ticker: holding.quantity,
-      };
-      final original = widget.investment;
-      if (original != null && original.side == 'sell') {
-        heldQuantities[original.ticker] =
-            (heldQuantities[original.ticker] ?? 0) + original.quantity;
-      }
       final heldTickers = heldQuantities.keys.toSet();
       final tickerError = checkTradableTicker(
         side: _side,
@@ -1380,6 +1392,19 @@ class _InvestmentCreateDialogState
   @override
   Widget build(BuildContext context) {
     final account = ref.watch(investmentAccountProvider);
+    final holdings = ref.watch(currentHoldingsProvider).asData?.value;
+    final maximum = holdings == null
+        ? null
+        : availableSellQuantity(
+            ticker: _ticker.text,
+            holdings: {for (final h in holdings) h.ticker: h.quantity},
+            originalTicker: widget.investment?.side == 'sell'
+                ? widget.investment!.ticker
+                : null,
+            originalSellQuantity: widget.investment?.side == 'sell'
+                ? widget.investment!.quantity
+                : 0,
+          );
 
     return AlertDialog(
       key: const ValueKey('investment-dialog'),
@@ -1425,6 +1450,7 @@ class _InvestmentCreateDialogState
               TextField(
                 key: const ValueKey('investment-name-field'),
                 controller: _ticker,
+                onChanged: (_) => setState(() {}),
                 focusNode: _tickerFocus,
                 enabled: !_busy && !_tickerLocked,
                 textInputAction: TextInputAction.next,
@@ -1439,10 +1465,11 @@ class _InvestmentCreateDialogState
               ),
               SizedBox(height: 12),
               if (_side == 'buy' || _side == 'sell') ...[
-                _QuantityField(
+                InvestmentQuantityField(
                   controller: _quantity,
                   focusNode: _quantityFocus,
                   label: _side == 'sell' ? '매도 수량' : '수량',
+                  maximum: _side == 'sell' ? maximum : null,
                   enabled: !_busy,
                   textInputAction: TextInputAction.next,
                   onSubmitted: (_) => _totalAmountFocus.requestFocus(),
@@ -1507,38 +1534,6 @@ class _InvestmentCreateDialogState
           child: Text('저장'),
         ),
       ],
-    );
-  }
-}
-
-class _QuantityField extends StatelessWidget {
-  const _QuantityField({
-    required this.controller,
-    this.focusNode,
-    this.label = '수량',
-    this.enabled = true,
-    this.textInputAction,
-    this.onSubmitted,
-  });
-
-  final TextEditingController controller;
-  final FocusNode? focusNode;
-  final String label;
-  final bool enabled;
-  final TextInputAction? textInputAction;
-  final ValueChanged<String>? onSubmitted;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      key: const ValueKey('investment-quantity-field'),
-      controller: controller,
-      focusNode: focusNode,
-      enabled: enabled,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      textInputAction: textInputAction,
-      onSubmitted: onSubmitted,
-      decoration: InputDecoration(labelText: label),
     );
   }
 }

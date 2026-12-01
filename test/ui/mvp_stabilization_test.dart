@@ -115,7 +115,20 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('holding-sell-ABCD')));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('0.2222'), findsOneWidget);
+      expect(find.textContaining('0.2222'), findsWidgets);
+      final quantityField = find.byKey(
+        const ValueKey('investment-quantity-field'),
+      );
+      await tester.tap(find.text('최대'));
+      expect(
+        tester.widget<TextField>(quantityField).controller!.text,
+        '0.2222',
+      );
+      await tester.enterText(quantityField, '999');
+      expect(
+        tester.widget<TextField>(quantityField).controller!.text,
+        '0.2222',
+      );
       final inlineSellTotal = find.byKey(
         const ValueKey('holding-sell-total-amount-field'),
       );
@@ -169,6 +182,12 @@ void main() {
         const ValueKey('investment-total-amount-field'),
       );
       expect(sellTotal, findsOneWidget);
+      final editQuantity = find.byKey(
+        const ValueKey('investment-quantity-field'),
+      );
+      await tester.tap(find.text('최대'));
+      expect(tester.widget<TextField>(editQuantity).controller!.text, '0.3333');
+      await tester.enterText(editQuantity, '0.1111');
       expect(tester.widget<TextField>(sellTotal).controller?.text, '15000');
       expect(
         tester.widget<TextField>(sellTotal).decoration?.labelText,
@@ -602,6 +621,14 @@ void main() {
       ).go('/accounts/${seeded.investmentAccountId}');
       await tester.pumpAndSettle();
 
+      final plannedToggle = find.byKey(
+        const ValueKey('account-planned-toggle'),
+      );
+      if (plannedToggle.evaluate().isNotEmpty) {
+        await tester.ensureVisible(plannedToggle);
+        await tester.tap(plannedToggle);
+        await tester.pumpAndSettle();
+      }
       expect(find.text('VIRT'), findsWidgets);
       expect(find.textContaining('Virtual filter normal'), findsOneWidget);
 

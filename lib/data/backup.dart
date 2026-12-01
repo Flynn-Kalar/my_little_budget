@@ -134,7 +134,12 @@ BackupParseResult parseBackup(String jsonString) {
         budgetGroups: _list(data['budgetGroups'])
             .map(
               (j) => BudgetGroup.fromJson(
-                _withSyncFields(_bools(j, const ['carryForward'])),
+                _withSyncFields(
+                  _bools(
+                    {'includeInTotal': true, ...j},
+                    const ['carryForward', 'includeInTotal'],
+                  ),
+                ),
               ),
             )
             .toList(),

@@ -1,3 +1,4 @@
+import '../../shared/account_transaction_sections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -83,26 +84,35 @@ class MobileAccountDetailScreen extends ConsumerWidget {
           value: rows,
           builder: (value) {
             if (value.isEmpty) return const EmptyMobileCard('거래내역이 없습니다.');
-            final months = <String, Map<String, List<TransactionRow>>>{};
-            for (final row in value) {
-              final days = months[row.occurredOn.substring(0, 7)] ??= {};
-              (days[row.occurredOn] ??= []).add(row);
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final month in months.entries) ...[
-                  AccountTransactionMonthHeader(
-                    key: ValueKey('mobile-account-month-${month.key}'),
-                    monthKey: month.key,
-                  ),
-                  for (final day in month.value.entries) ...[
-                    _AccountDayHeader(dateKey: day.key),
-                    for (final row in day.value)
-                      _AccountTransactionCard(row: row, accountId: accountId),
+            return AccountTransactionSections(
+              key: ValueKey(accountId),
+              rows: value,
+              builder: (value) {
+                final months = <String, Map<String, List<TransactionRow>>>{};
+                for (final row in value) {
+                  final days = months[row.occurredOn.substring(0, 7)] ??= {};
+                  (days[row.occurredOn] ??= []).add(row);
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final month in months.entries) ...[
+                      AccountTransactionMonthHeader(
+                        key: ValueKey('mobile-account-month-${month.key}'),
+                        monthKey: month.key,
+                      ),
+                      for (final day in month.value.entries) ...[
+                        _AccountDayHeader(dateKey: day.key),
+                        for (final row in day.value)
+                          _AccountTransactionCard(
+                            row: row,
+                            accountId: accountId,
+                          ),
+                      ],
+                    ],
                   ],
-                ],
-              ],
+                );
+              },
             );
           },
         ),

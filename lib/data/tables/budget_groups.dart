@@ -27,6 +27,7 @@ class BudgetGroups extends Table {
       integer().customConstraint('NOT NULL CHECK (amount >= 0)')();
   IntColumn get adjustment => integer().withDefault(const Constant(0))();
   BoolColumn get carryForward => boolean().withDefault(const Constant(false))();
+  BoolColumn get includeInTotal => boolean().withDefault(const Constant(true))();
   IntColumn get accountId => integer().nullable().references(
     Accounts,
     #id,

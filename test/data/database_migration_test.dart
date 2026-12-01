@@ -4,6 +4,33 @@ import 'package:my_little_budget/data/database.dart';
 import 'package:my_little_budget/data/sync_metadata.dart';
 
 void main() {
+  test('v29 budgets retain values and default to included in totals', () async {
+    final db = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute(
+            '''CREATE TABLE budget_groups (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL, month TEXT NOT NULL, amount INTEGER NOT NULL,
+        adjustment INTEGER NOT NULL DEFAULT 0, carry_forward INTEGER NOT NULL DEFAULT 0,
+        account_id INTEGER, percentage INTEGER, created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL, deleted_at TEXT, sync_status TEXT NOT NULL DEFAULT 'pending')''',
+          );
+          raw.execute(
+            "INSERT INTO budget_groups (uuid, name, month, amount, adjustment, carry_forward, created_at, updated_at) VALUES ('existing-budget', '식비', '2026-11', 100000, 20000, 1, '2026-11-01', '2026-11-01')",
+          );
+          raw.execute('PRAGMA user_version = 29');
+        },
+      ),
+    );
+    addTearDown(db.close);
+    final row = (await db.select(db.budgetGroups).get()).single;
+    expect(row.uuid, 'existing-budget');
+    expect(row.amount, 100000);
+    expect(row.adjustment, 20000);
+    expect(row.carryForward, isTrue);
+    expect(row.includeInTotal, isTrue);
+  });
   test('v26 accounts retain balances and gain optional card settings', () async {
     final db = AppDatabase.forTesting(
       NativeDatabase.memory(

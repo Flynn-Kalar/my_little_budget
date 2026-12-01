@@ -1,0 +1,9 @@
+// Keep JNI's generated CMake files out of the read-only global Pub cache.
+gradle.beforeProject { project ->
+    if (project.name == 'jni') {
+        project.pluginManager.withPlugin('com.android.library') {
+            project.android.externalNativeBuild.cmake.buildStagingDirectory =
+                new File(project.rootProject.projectDir, '../build/validation-native/jni')
+        }
+    }
+}

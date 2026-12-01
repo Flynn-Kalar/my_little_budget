@@ -177,6 +177,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final plannedToggle = find.byKey(
+        const ValueKey('account-planned-toggle'),
+      );
+      if (plannedToggle.evaluate().isNotEmpty) {
+        await tester.tap(plannedToggle);
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(
+        find.textContaining('mobile account editable row'),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.textContaining('mobile account editable row'));
       await tester.pumpAndSettle();
 
@@ -204,6 +215,10 @@ void main() {
       final edited = editedRows.singleWhere((row) => row.id == editId);
       expect(edited.amount, 1500);
 
+      await tester.ensureVisible(
+        find.textContaining('mobile account deletable row'),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.textContaining('mobile account deletable row'));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.delete_outline).last);
