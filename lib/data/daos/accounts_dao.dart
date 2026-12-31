@@ -298,6 +298,39 @@ class AccountsDao extends DatabaseAccessor<AppDatabase>
     }).toList();
   }
 
+  /// Recheck both sides in the same transaction as the repayment. A stale
+  /// confirmation must never repay a different amount or a different bank.
+  Future<void> settleCard({
+    required AccountBalance card,
+    required AccountBalance bank,
+    required DateTime today,
+  }) => transaction(() async {
+    final active = await getAccountBalances(asOf: today);
+    final current = active.where((a) => a.uuid == card.uuid).firstOrNull;
+    final source = active.where((a) => a.uuid == bank.uuid).firstOrNull;
+    if (current == null ||
+        current.kind != 'card' ||
+        current.balance >= 0 ||
+        current.balance != card.balance ||
+        source == null ||
+        source.kind != 'bank' ||
+        source.uuid != current.cardPaymentAccountUuid ||
+        source.balance != bank.balance) {
+      throw StateError('카드 미납액 또는 출금계좌가 변경되었습니다. 다시 확인해주세요.');
+    }
+    await into(transactions).insert(
+      TransactionsCompanion.insert(
+        type: 'transfer',
+        occurredOn: toDateKey(today),
+        occurredTime: Value(nowTime()),
+        amount: -current.balance,
+        fromAccountId: Value(source.accountId),
+        toAccountId: Value(current.accountId),
+        memo: Value('${current.name} 카드값 정산'),
+      ),
+    );
+  });
+
   Future<AccountBalance?> getAccountBalance(
     int id, {
     DateTime? asOf,

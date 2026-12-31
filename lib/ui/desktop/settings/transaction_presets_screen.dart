@@ -7,6 +7,7 @@ import '../../../data/providers.dart';
 import '../../../features/settings/providers.dart';
 import 'widgets/transaction_preset_dialog.dart';
 import '../../shared/bulk_manage_button.dart';
+import '../../shared/preset_order_button.dart';
 
 class TransactionPresetsScreen extends ConsumerWidget {
   const TransactionPresetsScreen({super.key});
@@ -41,6 +42,7 @@ class TransactionPresetsScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            PresetOrderButton(items: items.asData?.value ?? const []),
             const SizedBox(height: 12),
             Expanded(
               child: items.when(

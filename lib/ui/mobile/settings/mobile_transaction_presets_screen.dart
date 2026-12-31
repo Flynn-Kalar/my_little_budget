@@ -8,6 +8,7 @@ import '../../../features/settings/providers.dart';
 import '../mobile_widgets.dart';
 import 'sheets/mobile_transaction_preset_sheet.dart';
 import '../../shared/bulk_manage_button.dart';
+import '../../shared/preset_order_button.dart';
 
 class MobileTransactionPresetsScreen extends ConsumerWidget {
   const MobileTransactionPresetsScreen({super.key});
@@ -27,6 +28,7 @@ class MobileTransactionPresetsScreen extends ConsumerWidget {
               BulkItem(item.preset.id, item.displayName),
           ],
         ),
+        PresetOrderButton(items: items.asData?.value ?? const []),
         items.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => Text('프리셋을 불러오지 못했습니다: $error'),

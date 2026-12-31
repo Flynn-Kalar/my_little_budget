@@ -50,6 +50,63 @@ void main() {
     );
   }
 
+  test(
+    'settlement deducts previous transfers and rejects repeat confirmation',
+    () async {
+      final dao = db.accountsDao;
+      await dao.saveAccount(
+        id: card.id,
+        draft: draft(card, configured: true),
+        currentBalance: 0,
+        asOf: today,
+      );
+      await expense(card, 20000, '2026-11-10');
+      await db.transactionsDao.saveTransaction(
+        draft: TransactionDraft(
+          type: 'transfer',
+          amount: 5000,
+          occurredOn: '2026-11-10',
+          occurredTime: '09:00',
+          fromAccountId: bank.id,
+          toAccountId: card.id,
+        ),
+      );
+      final target = (await dao.getAccountBalance(card.id, asOf: today))!;
+      final source = (await dao.getAccountBalance(bank.id, asOf: today))!;
+      Future<void> settle() =>
+          dao.settleCard(card: target, bank: source, today: today);
+      await settle();
+      await expectLater(settle(), throwsStateError);
+      final payment = (await db.select(db.transactions).get()).last;
+      expect(payment.type, 'transfer');
+      expect(payment.amount, 15000);
+      expect(payment.occurredOn, '2026-11-10');
+      expect(payment.fromAccountId, bank.id);
+      expect(payment.toAccountId, card.id);
+    },
+  );
+
+  test('archived linked bank cannot fund a settlement', () async {
+    final dao = db.accountsDao;
+    await dao.saveAccount(
+      id: card.id,
+      draft: draft(card, configured: true),
+      currentBalance: 0,
+      asOf: today,
+    );
+    await expense(card, 20000, '2026-11-10');
+    final target = (await dao.getAccountBalance(card.id, asOf: today))!;
+    final source = (await dao.getAccountBalance(bank.id, asOf: today))!;
+    await dao.archiveAccount(bank.id);
+    await expectLater(
+      dao.settleCard(card: target, bank: source, today: today),
+      throwsStateError,
+    );
+    expect(
+      (await dao.getAccountBalance(card.id, asOf: today))!.balance,
+      -20000,
+    );
+  });
   test('card spending excludes prior months and repayment transfers', () async {
     await expense(card, 100000, '2026-10-31');
     await expense(card, 30000, '2026-11-05');

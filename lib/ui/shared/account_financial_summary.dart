@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/money.dart';
+import 'card_settlement_button.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/daos/accounts_dao.dart';
 import '../../features/accounts/fund_purpose.dart';
@@ -117,6 +118,7 @@ class AccountFinancialSummary extends StatelessWidget {
                     ? '미연결'
                     : '연결 계좌를 찾을 수 없음'),
           ),
+          CardSettlementButton(card: account),
           if (billing != null)
             Text(
               '입력된 내역 기준 예상 · ${billing.closingDate}까지 이번 청구',

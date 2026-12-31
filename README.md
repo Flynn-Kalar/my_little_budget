@@ -4,14 +4,13 @@
 
 ## 공개 버전과 개발 상태
 
-- 최신 GitHub 공개 사전 릴리스: **`1.0.0-rc.22+71`** ([릴리스와 변경 내역](https://github.com/Flynn-Kalar/my_little_budget/releases/tag/v1.0.0-rc.22))
+- 최신 GitHub 공개 사전 릴리스: **`1.0.0-rc.23+72`** ([릴리스와 변경 내역](https://github.com/Flynn-Kalar/my_little_budget/releases/tag/v1.0.0-rc.23))
 - GitHub의 Android AAB 공개와 Google Play 배포는 별개입니다. Play 스토어에서 제공하는 버전은 배포 트랙에 따라 다를 수 있습니다.
 
-### rc.22 주요 변경 사항
+### rc.23 주요 변경 사항
 
-- **예산 이름 변경** — PC와 모바일에서 기존 예산 그룹을 열어 이름과 설정을 함께 수정할 수 있습니다. 이름 앞뒤의 공백은 자동으로 제거합니다. 빈 이름이나 같은 달에 이미 사용 중인 이름은 저장할 수 없습니다.
-- **모바일 메모 편집** — 긴 메모의 본문 끝에서 계속 위로 밀면 추가 설정까지 이동합니다. 스크롤하는 동안에도 편집 도구와 저장 버튼을 사용할 수 있습니다.
-- **백업과 동기화** — PC와 모바일이 같은 Supabase 설정 안내와 상태 표시 로직을 사용합니다. 기존 데이터베이스 구조와 백업 형식은 유지됩니다.
+- **카드값 정산** — 카드에 출금계좌를 연결한 뒤 ‘카드값 정산’을 누르면 오늘까지의 미납액 전액과 정산 전후의 계좌 잔액을 확인할 수 있습니다. 미납액에는 이전 미납분과 할부 잔여 원금이 포함됩니다. 정산하면 가계부에 이체로 기록되며 실제 계좌에서 돈이 빠져나가지는 않습니다.
+- **거래 프리셋 순서 변경** — PC와 모바일의 거래 프리셋 설정에서 프리셋이 두 개 이상이면 ‘순서 변경’을 눌러 자주 쓰는 항목을 위로 옮길 수 있습니다. 순서는 기기별로 저장되며 새 프리셋은 기존 목록 뒤에 이름순으로 표시됩니다.
 
 **rc.9 이전 버전의 Supabase 사용자는 현재 버전으로 업데이트한 뒤 [최신 SQL 전체](supabase/table_sync_v2_schema.sql)를 다시 실행하고 `11 / 11`을 확인하세요.**
 
@@ -37,17 +36,19 @@ rc.17에서는 입력 중 예산·하루 사용 가능액 미리보기와 예산
 
 rc.18~20에서는 계좌 연동 저축 목표, 자금 용도, 카드 청구 일정·할부와 마감일 포함 집계를 추가했습니다. rc.21에서는 예산 그룹의 전체 합계 포함 여부를 선택하고, 계좌의 예정 거래를 접어 볼 수 있습니다. 투자 매도 수량의 최대 입력과 보유 수량 제한도 개선했습니다.
 
+rc.22에서는 예산 그룹 이름을 수정할 수 있게 됐습니다. 모바일에서 긴 메모를 편집할 때 추가 설정까지 스크롤할 수 있으며, PC와 모바일의 Supabase 설정 안내와 상태 표시를 통일했습니다.
+
 </details>
 
 ## Windows 버전 설치
 
-**[Windows Setup 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.22/MyLittleBudget-Setup-1.0.0-rc.22.exe)** · **[Windows Update 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.22/MyLittleBudget-Update-1.0.0-rc.22.exe)** · **[Android AAB 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.22/MyLittleBudget-Android-1.0.0-rc.22.aab)**
+**[Windows Setup 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.23/MyLittleBudget-Setup-1.0.0-rc.23.exe)** · **[Windows Update 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.23/MyLittleBudget-Update-1.0.0-rc.23.exe)** · **[Android AAB 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.23/MyLittleBudget-Android-1.0.0-rc.23.aab)**
 
-1. 처음 설치할 때는 `MyLittleBudget-Setup-1.0.0-rc.22.exe`, 기존 앱을 업데이트할 때는 `MyLittleBudget-Update-1.0.0-rc.22.exe`를 내려받습니다.
-2. Setup 파일을 실행하고 설치 안내를 따릅니다.
+1. 처음 설치할 때는 `MyLittleBudget-Setup-1.0.0-rc.23.exe`, 기존 앱을 업데이트할 때는 `MyLittleBudget-Update-1.0.0-rc.23.exe`를 내려받습니다.
+2. 내려받은 EXE 파일을 실행하고 설치 안내를 따릅니다.
 3. 설치가 끝나면 시작 메뉴의 `나만의 작은 가계부`를 실행합니다.
 
-사용자별 `%LOCALAPPDATA%\Programs\MyLittleBudget`에 설치되므로 관리자 권한이 필요하지 않습니다. 기존 설치와 같은 AppId 및 데이터 저장 위치를 사용해 업그레이드합니다. 두 EXE는 파일명만 다른 동일한 전체 설치 패키지이며 [SHA256SUMS.txt](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.22/SHA256SUMS.txt)로 검증할 수 있습니다.
+사용자별 `%LOCALAPPDATA%\Programs\MyLittleBudget`에 설치되므로 관리자 권한이 필요하지 않습니다. 기존 설치와 같은 AppId 및 데이터 저장 위치를 사용해 업그레이드합니다. 두 EXE는 파일명만 다른 동일한 전체 설치 패키지이며 [SHA256SUMS.txt](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.23/SHA256SUMS.txt)로 검증할 수 있습니다.
 
 Android AAB는 Google Play 업로드용 번들입니다. 휴대전화에서 직접 설치하는 APK 파일과는 다릅니다.
 
@@ -154,7 +155,7 @@ Drift DAO와 데이터베이스 생성 파일 갱신:
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-[GitHub Actions](.github/workflows/flutter.yml)는 main 브랜치에 푸시하거나 풀 리퀘스트를 열면 Windows에서 Flutter 3.41.8로 다음 검사를 실행합니다. rc.22에서는 로컬 정적 분석과 자동 테스트 725개를 통과했습니다.
+[GitHub Actions](.github/workflows/flutter.yml)는 main 브랜치에 푸시하거나 풀 리퀘스트를 열면 Windows에서 Flutter 3.41.8로 다음 검사를 실행합니다.
 
 ```powershell
 flutter pub get --enforce-lockfile
@@ -197,8 +198,8 @@ release 빌드와 Setup 생성을 한 번에 실행:
 설치·업데이트 산출물:
 
 ```text
-installer\output\MyLittleBudget-Setup-1.0.0-rc.22.exe
-installer\output\MyLittleBudget-Update-1.0.0-rc.22.exe
+installer\output\MyLittleBudget-Setup-1.0.0-rc.23.exe
+installer\output\MyLittleBudget-Update-1.0.0-rc.23.exe
 installer\output\SHA256SUMS.txt
 ```
 

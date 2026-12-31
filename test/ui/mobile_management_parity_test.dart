@@ -97,8 +97,9 @@ void main() {
       draft: TransactionDraft(
         type: 'expense',
         amount: 2000,
-        occurredOn: '$month-02',
-        occurredTime: '09:00',
+        // Keep both rows outside the collapsed future section even on day 1.
+        occurredOn: '$month-01',
+        occurredTime: '09:30',
         accountId: account.id,
         categoryId: categories[1].id,
         memo: 'mobile account filter other',

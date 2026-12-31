@@ -104,6 +104,44 @@ void main() {
   }
 
   for (final mobile in [false, true]) {
+    testWidgets('card settlement on ${mobile ? "mobile" : "desktop"}', (
+      tester,
+    ) async {
+      final data = await seed();
+      try {
+        await pump(
+          tester,
+          data.db,
+          mobile ? const MobileAccountsScreen() : const AccountsScreen(),
+          mobile ? const Size(320, 900) : const Size(1100, 1000),
+        );
+        final button = find.text('카드값 정산 · ${formatKRW(130000)}');
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        for (final action in ['취소', '정산하기']) {
+          await tester.tap(button);
+          await tester.pumpAndSettle();
+          expect(find.text('오늘까지 미납액 ${formatKRW(130000)}'), findsOneWidget);
+          await tester.tap(find.text(action));
+          await tester.pumpAndSettle();
+        }
+        expect(find.text('미납액 없음'), findsOneWidget);
+        final balances = await data.db.accountsDao.getAccountBalances(
+          asOf: today,
+        );
+        final card = balances.firstWhere((a) => a.uuid == data.card.uuid);
+        final bank = balances.firstWhere(
+          (a) => a.uuid == card.cardPaymentAccountUuid,
+        );
+        expect(card.balance, 0);
+        expect(card.projectedBalance, -50000);
+        expect(card.cardSpendingToDate, 30000);
+        expect(bank.balance, -130000);
+      } finally {
+        await close(tester, data.db);
+      }
+    });
+
     testWidgets(
       '${mobile ? 'mobile' : 'desktop'} list and detail show both balances and card bill',
       (tester) async {
@@ -273,6 +311,28 @@ void main() {
   );
 
   for (final mobile in [false, true]) {
+    testWidgets('unlinked card on ${mobile ? "mobile" : "desktop"}', (
+      tester,
+    ) async {
+      final data = await seed(configured: false);
+      try {
+        await pump(
+          tester,
+          data.db,
+          mobile ? const MobileAccountsScreen() : const AccountsScreen(),
+          mobile ? const Size(320, 900) : const Size(1100, 1000),
+        );
+        final button = find.textContaining('카드값 정산');
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('출금계좌로 연결해주세요'), findsOneWidget);
+        expect(find.text('정산하기'), findsNothing);
+      } finally {
+        await close(tester, data.db);
+      }
+    });
     testWidgets(
       '${mobile ? 'mobile' : 'desktop'} entered 415191 is shown separately from 403823 debt',
       (tester) async {

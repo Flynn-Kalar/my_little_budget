@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/database.dart';
@@ -34,10 +36,37 @@ final recurringItemsProvider =
       (ref) => ref.watch(recurringDaoProvider).listRecurringTransactions(),
     );
 
+const _presetOrderKey = 'transaction_preset_order';
+
+Future<void> savePresetOrder(List<TransactionPresetListItem> items) async {
+  final prefs = await SharedPreferences.getInstance();
+  if (!await prefs.setStringList(_presetOrderKey, [
+    for (final item in items) item.preset.uuid,
+  ])) {
+    throw StateError('프리셋 순서를 저장하지 못했습니다.');
+  }
+}
+
 final transactionPresetItemsProvider =
-    FutureProvider.autoDispose<List<TransactionPresetListItem>>(
-      (ref) => ref.watch(transactionPresetsDaoProvider).listPresets(),
-    );
+    FutureProvider.autoDispose<List<TransactionPresetListItem>>((ref) async {
+      final items = await ref
+          .watch(transactionPresetsDaoProvider)
+          .listPresets();
+      final List<String>? order;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        order = prefs.getStringList(_presetOrderKey);
+      } on MissingPluginException {
+        return items;
+      }
+      if (order == null || order.isEmpty) return items;
+      // Keep new presets in name order after the saved items.
+      final remaining = {for (final item in items) item.preset.uuid: item};
+      return [
+        for (final uuid in order) ?remaining.remove(uuid),
+        ...remaining.values,
+      ];
+    });
 
 void refreshCategories(WidgetRef ref) {
   ref.invalidate(transactions_providers.transactionsListProvider);
