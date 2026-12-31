@@ -20,6 +20,7 @@ class RichNoteEditor extends StatefulWidget {
     this.editorKey,
     this.bordered = true,
     this.scrollable = true,
+    this.showToolbar = true,
     this.contentPadding = const EdgeInsets.all(12),
     this.lineHeight,
     this.onReadOnlyTap,
@@ -35,6 +36,7 @@ class RichNoteEditor extends StatefulWidget {
   final GlobalKey<EditorState>? editorKey;
   final bool bordered;
   final bool scrollable;
+  final bool showToolbar;
   final EdgeInsetsGeometry contentPadding;
   final double? lineHeight;
   final VoidCallback? onReadOnlyTap;
@@ -222,7 +224,7 @@ class _RichNoteEditorState extends State<RichNoteEditor> {
       ),
     );
 
-    if (readOnly) return editor;
+    if (readOnly || !widget.showToolbar) return editor;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -232,7 +234,7 @@ class _RichNoteEditorState extends State<RichNoteEditor> {
             border: Border.all(color: theme.dividerColor),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: _RichNoteToolbar(
+          child: RichNoteToolbar(
             controller: controller,
             compact: widget.compactToolbar,
           ),
@@ -278,8 +280,12 @@ class _NoteCheckboxBuilder extends QuillCheckboxBuilder {
   );
 }
 
-class _RichNoteToolbar extends StatelessWidget {
-  const _RichNoteToolbar({required this.controller, required this.compact});
+class RichNoteToolbar extends StatelessWidget {
+  const RichNoteToolbar({
+    super.key,
+    required this.controller,
+    required this.compact,
+  });
 
   final QuillController controller;
   final bool compact;

@@ -248,6 +248,30 @@ class BudgetDao extends DatabaseAccessor<AppDatabase> with _$BudgetDaoMixin {
     });
   }
 
+  Future<void> editBudgetGroup(
+    int groupId,
+    String name,
+    Future<void> Function() saveSettings,
+  ) => transaction(() async {
+    final cleaned = name.trim();
+    if (cleaned.isEmpty) throw const FormatException('예산 이름을 입력해주세요.');
+    final group = await (select(
+      budgetGroups,
+    )..where((g) => g.id.equals(groupId))).getSingle();
+    if (group.name != cleaned) {
+      final duplicate =
+          await (select(budgetGroups)..where(
+                (g) => g.month.equals(group.month) & g.name.equals(cleaned),
+              ))
+              .getSingleOrNull();
+      if (duplicate != null) {
+        throw const FormatException('이 달에 같은 이름의 예산이 있습니다.');
+      }
+      await _patch(groupId, BudgetGroupsCompanion(name: Value(cleaned)));
+    }
+    await saveSettings();
+  });
+
   Future<void> updateBudgetGroupAmount(int groupId, int amount) =>
       _patch(groupId, BudgetGroupsCompanion(amount: Value(amount)));
 
@@ -277,8 +301,13 @@ class BudgetDao extends DatabaseAccessor<AppDatabase> with _$BudgetDaoMixin {
   Future<void> updateBudgetGroupCarryForward(int groupId, bool carryForward) =>
       _patch(groupId, BudgetGroupsCompanion(carryForward: Value(carryForward)));
 
-  Future<void> updateBudgetGroupIncludeInTotal(int groupId, bool includeInTotal) =>
-      _patch(groupId, BudgetGroupsCompanion(includeInTotal: Value(includeInTotal)));
+  Future<void> updateBudgetGroupIncludeInTotal(
+    int groupId,
+    bool includeInTotal,
+  ) => _patch(
+    groupId,
+    BudgetGroupsCompanion(includeInTotal: Value(includeInTotal)),
+  );
 
   Future<void> _patch(int groupId, BudgetGroupsCompanion patch) async {
     await (update(budgetGroups)..where((g) => g.id.equals(groupId))).write(

@@ -439,6 +439,45 @@ void main() {
     },
   );
 
+  noteTest('mobile drag past the end of a long note reaches form settings', (
+    tester,
+  ) async {
+    await setup(tester, true);
+    await openNew(tester, true);
+    final editor = tester.widget<MobileNoteEditor>(
+      find.byType(MobileNoteEditor),
+    );
+    final body = List.generate(120, (i) => '메모 $i').join('\n');
+    editor.controller.replaceText(
+      0,
+      0,
+      body,
+      const TextSelection.collapsed(offset: 0),
+    );
+    editor.focusNode.requestFocus();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    final outer = editor.formScrollController;
+    final viewport = tester.getRect(find.byKey(editor.formViewportKey));
+    outer.jumpTo(outer.position.maxScrollExtent / 2);
+    await tester.pumpAndSettle();
+    final before = outer.offset;
+    await tester.dragFrom(viewport.center, const Offset(0, -150));
+    await tester.pumpAndSettle();
+    expect(outer.offset, greaterThan(before));
+    await tester.dragFrom(viewport.center, const Offset(0, 150));
+    await tester.pumpAndSettle();
+    expect(outer.offset, lessThanOrEqualTo(before + 1));
+    outer.jumpTo(outer.position.maxScrollExtent - 180);
+    await tester.pumpAndSettle();
+    await tester.dragFrom(viewport.center, const Offset(0, -250));
+    await tester.pumpAndSettle();
+    expect(find.text('추가 설정').hitTestable(), findsOneWidget);
+    expect(find.byTooltip('실행 취소').hitTestable(), findsOneWidget);
+    expect(find.text('저장').hitTestable(), findsOneWidget);
+  });
+
   noteTest('mobile detail does not fabricate missing timestamps', (
     tester,
   ) async {
@@ -498,7 +537,7 @@ void main() {
       editor.controller.updateSelection(bottomSelection, ChangeSource.local);
       await tester.pumpAndSettle();
       expectCaret(bottomSelection);
-      expect(editor.scrollController.offset, greaterThan(0));
+      expect(mobile.formScrollController.offset, greaterThan(0));
       final middle = TextSelection.collapsed(offset: end ~/ 2);
       editor.controller.updateSelection(middle, ChangeSource.local);
       await tester.pumpAndSettle();
@@ -526,16 +565,16 @@ void main() {
       await tester.pumpAndSettle();
       expectCaret(afterTyping);
 
-      final beforeDrag = editor.scrollController.offset;
+      final beforeDrag = mobile.formScrollController.offset;
       final visibleEditor = tester
           .getRect(find.byType(MobileNoteEditor))
           .intersect(viewport());
       await tester.dragFrom(visibleEditor.center, const Offset(0, 160));
       await tester.pumpAndSettle();
-      final afterDrag = editor.scrollController.offset;
+      final afterDrag = mobile.formScrollController.offset;
       expect(afterDrag, lessThan(beforeDrag));
       await tester.pump(const Duration(milliseconds: 500));
-      expect(editor.scrollController.offset, closeTo(afterDrag, 1));
+      expect(mobile.formScrollController.offset, closeTo(afterDrag, 1));
       expect(editor.controller.selection, afterTyping);
     },
   );

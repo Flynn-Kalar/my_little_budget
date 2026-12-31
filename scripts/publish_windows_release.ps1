@@ -21,6 +21,20 @@ function Invoke-GitHubRequest {
   Invoke-RestMethod @parameters
 }
 
+function Assert-ReleaseVersion {
+  $publishedTags = @(
+    for ($page = 1; ; $page++) {
+      $releases = @(Invoke-GitHubRequest -Method Get -Uri "$api/releases?per_page=100&page=$page")
+      foreach ($entry in $releases) {
+        if ($entry.draft -eq $false) { $entry.tag_name }
+      }
+      if ($releases.Count -lt 100) { break }
+    }
+  )
+  ConvertTo-Json -InputObject $publishedTags -Compress | dart tool/check_release_version.dart $appVersion
+  if ($LASTEXITCODE -ne 0) { throw 'Release version check failed.' }
+}
+
 Push-Location $root
 try {
   if (git status --porcelain) { throw 'Commit source changes before publishing a release.' }
@@ -60,6 +74,11 @@ try {
   $repo = Invoke-GitHubRequest -Method Get -Uri $api
   if (-not $repo.permissions.push) { throw 'GitHub write access is required.' }
 
+  if (-not (Test-Path -LiteralPath '.dart_tool/package_config.json')) {
+    flutter pub get
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve release checker dependencies.' }
+  }
+  Assert-ReleaseVersion
   & (Join-Path $PSScriptRoot 'build_windows_installer.ps1')
   if (git status --porcelain) { throw 'The build changed source files. Commit and rebuild before publishing.' }
   $outputDir = Join-Path $root 'installer/output'
@@ -134,6 +153,8 @@ try {
   }
   if (-not $verified) { throw 'Asset verification failed. The release remains a draft.' }
   if ($release.draft) {
+    # Another release may have been published during the build or upload.
+    Assert-ReleaseVersion
     $release = Invoke-GitHubRequest -Method Patch -Uri "$api/releases/$($release.id)" -Body @{ draft = $false }
   }
   [pscustomobject]@{

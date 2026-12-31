@@ -4,9 +4,19 @@
 
 ## 공개 버전과 개발 상태
 
-- 최신 GitHub 공개 사전 릴리스: **`1.0.0-rc.21+70`** ([릴리스와 변경 내역](https://github.com/Flynn-Kalar/my_little_budget/releases/tag/v1.0.0-rc.21))
-- 아래의 일반 기능·설치 안내는 공개된 rc.21을 기준으로 합니다.
+- 최신 GitHub 공개 사전 릴리스: **`1.0.0-rc.22+71`** ([릴리스와 변경 내역](https://github.com/Flynn-Kalar/my_little_budget/releases/tag/v1.0.0-rc.22))
 - GitHub의 Android AAB 공개와 Google Play 배포는 별개입니다. Play 스토어에서 제공하는 버전은 배포 트랙에 따라 다를 수 있습니다.
+
+### rc.22 주요 변경 사항
+
+- **예산 이름 변경** — PC와 모바일에서 기존 예산 그룹을 열어 이름과 설정을 함께 수정할 수 있습니다. 이름 앞뒤의 공백은 자동으로 제거합니다. 빈 이름이나 같은 달에 이미 사용 중인 이름은 저장할 수 없습니다.
+- **모바일 메모 편집** — 긴 메모의 본문 끝에서 계속 위로 밀면 추가 설정까지 이동합니다. 스크롤하는 동안에도 편집 도구와 저장 버튼을 사용할 수 있습니다.
+- **백업과 동기화** — PC와 모바일이 같은 Supabase 설정 안내와 상태 표시 로직을 사용합니다. 기존 데이터베이스 구조와 백업 형식은 유지됩니다.
+
+**rc.9 이전 버전의 Supabase 사용자는 현재 버전으로 업데이트한 뒤 [최신 SQL 전체](supabase/table_sync_v2_schema.sql)를 다시 실행하고 `11 / 11`을 확인하세요.**
+
+<details>
+<summary>이전 버전의 변경 내역</summary>
 
 | 구분 | 상태 |
 | --- | --- |
@@ -27,15 +37,17 @@ rc.17에서는 입력 중 예산·하루 사용 가능액 미리보기와 예산
 
 rc.18~20에서는 계좌 연동 저축 목표, 자금 용도, 카드 청구 일정·할부와 마감일 포함 집계를 추가했습니다. rc.21에서는 예산 그룹의 전체 합계 포함 여부를 선택하고, 계좌의 예정 거래를 접어 볼 수 있습니다. 투자 매도 수량의 최대 입력과 보유 수량 제한도 개선했습니다.
 
+</details>
+
 ## Windows 버전 설치
 
-**[Windows Setup 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.21/MyLittleBudget-Setup-1.0.0-rc.21.exe)** · **[Windows Update 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.21/MyLittleBudget-Update-1.0.0-rc.21.exe)** · **[Android AAB 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.21/MyLittleBudget-Android-1.0.0-rc.21.aab)**
+**[Windows Setup 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.22/MyLittleBudget-Setup-1.0.0-rc.22.exe)** · **[Windows Update 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.22/MyLittleBudget-Update-1.0.0-rc.22.exe)** · **[Android AAB 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.22/MyLittleBudget-Android-1.0.0-rc.22.aab)**
 
-1. 처음 설치할 때는 `MyLittleBudget-Setup-1.0.0-rc.21.exe`, 기존 앱을 업데이트할 때는 `MyLittleBudget-Update-1.0.0-rc.21.exe`를 내려받습니다.
+1. 처음 설치할 때는 `MyLittleBudget-Setup-1.0.0-rc.22.exe`, 기존 앱을 업데이트할 때는 `MyLittleBudget-Update-1.0.0-rc.22.exe`를 내려받습니다.
 2. Setup 파일을 실행하고 설치 안내를 따릅니다.
 3. 설치가 끝나면 시작 메뉴의 `나만의 작은 가계부`를 실행합니다.
 
-사용자별 `%LOCALAPPDATA%\Programs\MyLittleBudget`에 설치되므로 관리자 권한이 필요하지 않습니다. 기존 설치와 같은 AppId 및 데이터 저장 위치를 사용해 업그레이드합니다. 두 EXE는 파일명만 다른 동일한 전체 설치 패키지이며 [SHA256SUMS.txt](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.21/SHA256SUMS.txt)로 검증할 수 있습니다.
+사용자별 `%LOCALAPPDATA%\Programs\MyLittleBudget`에 설치되므로 관리자 권한이 필요하지 않습니다. 기존 설치와 같은 AppId 및 데이터 저장 위치를 사용해 업그레이드합니다. 두 EXE는 파일명만 다른 동일한 전체 설치 패키지이며 [SHA256SUMS.txt](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.22/SHA256SUMS.txt)로 검증할 수 있습니다.
 
 Android AAB는 Google Play 업로드용 번들입니다. 휴대전화에서 직접 설치하는 APK 파일과는 다릅니다.
 
@@ -142,11 +154,12 @@ Drift DAO와 데이터베이스 생성 파일 갱신:
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-정적 분석과 테스트:
+[GitHub Actions](.github/workflows/flutter.yml)는 main 브랜치에 푸시하거나 풀 리퀘스트를 열면 Windows에서 Flutter 3.41.8로 다음 검사를 실행합니다. rc.22에서는 로컬 정적 분석과 자동 테스트 725개를 통과했습니다.
 
 ```powershell
-flutter analyze
-flutter test
+flutter pub get --enforce-lockfile
+flutter analyze --no-pub
+flutter test --no-pub
 ```
 
 ## Windows 빌드와 Setup 생성
@@ -184,8 +197,8 @@ release 빌드와 Setup 생성을 한 번에 실행:
 설치·업데이트 산출물:
 
 ```text
-installer\output\MyLittleBudget-Setup-1.0.0-rc.21.exe
-installer\output\MyLittleBudget-Update-1.0.0-rc.21.exe
+installer\output\MyLittleBudget-Setup-1.0.0-rc.22.exe
+installer\output\MyLittleBudget-Update-1.0.0-rc.22.exe
 installer\output\SHA256SUMS.txt
 ```
 
@@ -234,7 +247,7 @@ Windows 릴리스에는 항상 `MyLittleBudget-Setup-<version>.exe`, `MyLittleBu
 소스 변경을 커밋한 뒤 다음 명령으로 Windows 빌드, 소스·태그 푸시, 두 EXE 업로드 및 검증, 릴리스 공개까지 진행합니다. 인증은 기존 GitHub 로그인 또는 `GH_TOKEN`/`GITHUB_TOKEN` 환경변수를 사용하며 비밀값을 파일이나 로그에 저장하지 않습니다.
 
 ```powershell
-.\scripts\publish_windows_release.ps1 -NotesFile .scratch/release-rc9/RELEASE_NOTES.md
+.\scripts\publish_windows_release.ps1 -NotesFile .scratch/release-rc22/notes.md
 ```
 
 같은 버전으로 빌드하고 서명을 확인한 Android AAB를 함께 올릴 때는 `-AndroidBundle build/app/outputs/bundle/release/app-release.aab`를 추가합니다. 릴리스에 버전이 붙은 AAB와 검증값이 함께 게시됩니다.
@@ -244,6 +257,8 @@ Windows 릴리스에는 항상 `MyLittleBudget-Setup-<version>.exe`, `MyLittleBu
 - Windows: 새 버전이 있으면 확인 후 Update 파일을 내려받고, 없는 이전 릴리스는 Setup으로 대체합니다. GitHub가 제공하는 SHA-256 검증에 성공한 경우에만 설치하고 앱을 다시 실행합니다.
 - Android: 새 버전이 있으면 Google Play 앱 페이지를 열고, Play 스토어 앱을 열 수 없으면 웹 주소를 사용합니다.
 - draft release는 제외하며 prerelease를 포함해 semantic version 기준으로 비교합니다.
+
+배포 스크립트는 빌드 전과 릴리스 공개 직전에 GitHub의 공개 버전과 사전 릴리스를 확인합니다. 빌드 번호만 올리거나 기존 최고 버전 이하를 지정하면 배포를 중단합니다.
 
 새 버전을 배포할 때는 `pubspec.yaml`의 버전을 이전 공개 버전보다 높이고 소스 커밋·태그·파일명을 맞춥니다. 앱은 설치된 버전보다 높은 GitHub Release를 감지합니다. Git 태그만 만들고 Release를 생성하지 않으면 앱에서 감지하지 않습니다.
 

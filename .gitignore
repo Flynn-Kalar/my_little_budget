@@ -31,6 +31,8 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/.scratch/qa-local/
+/device_*_window.xml
 /installer/output/
 /coverage/
 

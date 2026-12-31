@@ -6,8 +6,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 
 import '../../shared/rich_note_editor.dart';
 
-/// The form and Quill each scroll. Reveal the caret, rather than the entire
-/// field, inside their intersecting viewports after text and keyboard layout.
+/// The form owns vertical scrolling, including drags over the note body.
 class MobileNoteEditor extends StatefulWidget {
   const MobileNoteEditor({
     super.key,
@@ -87,8 +86,6 @@ class MobileNoteEditorState extends State<MobileNoteEditor>
   void _scheduleReveal() {
     final generation = ++_generation;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Let Quill's own post-layout caret scrolling finish first. Its public
-      // bringIntoView cancels a pending internal scroll before our outer fix.
       scheduleMicrotask(() {
         if (mounted && generation == _generation && widget.focusNode.hasFocus) {
           _reveal(generation);
@@ -123,22 +120,7 @@ class MobileNoteEditorState extends State<MobileNoteEditor>
     );
   }
 
-  bool _visible(Rect caret) {
-    final form = _bounds(widget.formViewportKey.currentContext);
-    if (form == null || !widget.scrollController.hasClients) return false;
-    final inner = _bounds(
-      widget.scrollController.position.context.notificationContext,
-    );
-    if (inner == null) return false;
-    final visible = form.intersect(inner).deflate(6);
-    return caret.top >= visible.top && caret.bottom <= visible.bottom;
-  }
-
   void _reveal(int generation) {
-    final caret = _caret();
-    if (caret == null || _visible(caret)) return;
-    // Use the editor's caret-aware implementation for its internal viewport.
-    _editorKey.currentState!.bringIntoView(widget.controller.selection.extent);
     _adjustForm();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && generation == _generation && widget.focusNode.hasFocus) {
@@ -172,19 +154,15 @@ class MobileNoteEditorState extends State<MobileNoteEditor>
   }
 
   @override
-  Widget build(BuildContext context) =>
-      NotificationListener<UserScrollNotification>(
-        onNotification: handleUserScroll,
-        child: RichNoteEditor(
-          controller: widget.controller,
-          focusNode: widget.focusNode,
-          scrollController: widget.scrollController,
-          editorKey: _editorKey,
-          minHeight: 220,
-          maxHeight: 420,
-          compactToolbar: true,
-        ),
-      );
+  Widget build(BuildContext context) => RichNoteEditor(
+    controller: widget.controller,
+    focusNode: widget.focusNode,
+    scrollController: widget.scrollController,
+    editorKey: _editorKey,
+    minHeight: 220,
+    scrollable: false,
+    showToolbar: false,
+  );
 
   @override
   void dispose() {

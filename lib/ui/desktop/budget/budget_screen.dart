@@ -919,6 +919,7 @@ class _BudgetGroupModeEditDialog extends ConsumerStatefulWidget {
 
 class _BudgetGroupModeEditDialogState
     extends ConsumerState<_BudgetGroupModeEditDialog> {
+  late final _name = TextEditingController(text: widget.row.groupName);
   late final _amount = TextEditingController(
     text: formatAmountInput(widget.row.baseAmount.toString()),
   );
@@ -932,6 +933,7 @@ class _BudgetGroupModeEditDialogState
   late int? _accountId = widget.row.accountId;
   late bool _carryForward = widget.row.carryForward;
   late bool _includeInTotal = widget.row.includeInTotal;
+  String? _nameError;
   bool _busy = false;
 
   _BudgetGroupMode get _mode => _modeForRow(widget.row);
@@ -944,6 +946,7 @@ class _BudgetGroupModeEditDialogState
 
   @override
   void dispose() {
+    _name.dispose();
     _amount.dispose();
     _percentage.dispose();
     _adjustment.dispose();
@@ -973,39 +976,43 @@ class _BudgetGroupModeEditDialogState
 
     setState(() => _busy = true);
     try {
-      if (_mode == _BudgetGroupMode.fixed) {
-        await dao.updateBudgetGroupAmount(
+      await dao.editBudgetGroup(widget.row.groupId, _name.text, () async {
+        if (_mode == _BudgetGroupMode.fixed) {
+          await dao.updateBudgetGroupAmount(
+            widget.row.groupId,
+            parseKRW(_amount.text),
+          );
+        }
+        if (_mode == _BudgetGroupMode.percentage) {
+          await dao.updateBudgetGroupPercentage(widget.row.groupId, percentage);
+        }
+        if (_mode != _BudgetGroupMode.accountLinked) {
+          await dao.updateBudgetGroupAdjustment(
+            widget.row.groupId,
+            parseKRW(_adjustment.text),
+          );
+          await dao.updateBudgetGroupCarryForward(
+            widget.row.groupId,
+            _carryForward,
+          );
+          await _syncBudgetGroupCategories(dao, widget.row, _categoryIds);
+        }
+        if (_mode == _BudgetGroupMode.accountLinked) {
+          await dao.updateBudgetGroupAccount(widget.row.groupId, _accountId!);
+        }
+        await dao.updateBudgetGroupIncludeInTotal(
           widget.row.groupId,
-          parseKRW(_amount.text),
+          _includeInTotal,
         );
-      }
-      if (_mode == _BudgetGroupMode.percentage) {
-        await dao.updateBudgetGroupPercentage(widget.row.groupId, percentage);
-      }
-      if (_mode != _BudgetGroupMode.accountLinked) {
-        await dao.updateBudgetGroupAdjustment(
-          widget.row.groupId,
-          parseKRW(_adjustment.text),
-        );
-        await dao.updateBudgetGroupCarryForward(
-          widget.row.groupId,
-          _carryForward,
-        );
-        await _syncBudgetGroupCategories(dao, widget.row, _categoryIds);
-      }
-      if (_mode == _BudgetGroupMode.accountLinked) {
-        await dao.updateBudgetGroupAccount(widget.row.groupId, _accountId!);
-      }
-      await dao.updateBudgetGroupIncludeInTotal(
-        widget.row.groupId,
-        _includeInTotal,
-      );
+      });
       if (!mounted) return;
       refreshBudget(ref);
       Navigator.pop(context);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('예산 그룹을 수정했습니다.')));
+    } on FormatException catch (e) {
+      if (mounted) setState(() => _nameError = e.message);
     } catch (e) {
       if (mounted) _showSnack('예산 그룹 수정에 실패했습니다: $e');
     } finally {
@@ -1034,7 +1041,7 @@ class _BudgetGroupModeEditDialogState
     final preview = percentageBase(expectedIncome: income, percentage: percent);
 
     return AlertDialog(
-      title: Text(widget.row.groupName),
+      title: const Text('예산 그룹 수정'),
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(
@@ -1044,6 +1051,19 @@ class _BudgetGroupModeEditDialogState
             children: [
               BudgetInfoChip(label: _mode.label),
               SizedBox(height: 12),
+              TextField(
+                key: const ValueKey('budget-group-name'),
+                controller: _name,
+                enabled: !_busy,
+                onChanged: (_) {
+                  if (_nameError != null) setState(() => _nameError = null);
+                },
+                decoration: InputDecoration(
+                  labelText: '예산 이름',
+                  errorText: _nameError,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
               BudgetTotalSwitch(
                 value: _includeInTotal,
                 onChanged: _busy

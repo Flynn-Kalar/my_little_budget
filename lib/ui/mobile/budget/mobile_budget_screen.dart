@@ -315,6 +315,7 @@ class _BudgetGroupSheetState extends ConsumerState<_BudgetGroupSheet> {
   late bool _accountLinked = widget.row?.accountId != null;
   late bool _carryForward = widget.row?.carryForward ?? false;
   late bool _includeInTotal = widget.row?.includeInTotal ?? true;
+  String? _nameError;
   bool _busy = false;
 
   bool get _isEdit => widget.row != null;
@@ -336,35 +337,43 @@ class _BudgetGroupSheetState extends ConsumerState<_BudgetGroupSheet> {
     try {
       if (_isEdit) {
         final row = widget.row!;
-        if (_isAccountLinked) {
-          if (_accountId == null) {
-            _showSnack('연결할 자산을 선택해주세요.');
-            return;
-          }
-          await dao.updateBudgetGroupAccountLink(row.groupId, _accountId);
-        } else {
-          await dao.updateBudgetGroupAccountLink(row.groupId, null);
-          if (_isPercentage) {
-            final percentage = int.tryParse(_percentage.text.trim());
-            if (percentage == null || percentage <= 0 || percentage > 1000) {
-              _showSnack('비율은 1~1000 사이 숫자로 입력해주세요.');
-              return;
-            }
-            await dao.updateBudgetGroupPercentage(row.groupId, percentage);
-          } else {
-            await dao.updateBudgetGroupAmount(
-              row.groupId,
-              parseKRW(_amount.text),
-            );
-          }
-          await dao.updateBudgetGroupAdjustment(
-            row.groupId,
-            parseKRW(_adjustment.text),
-          );
-          await dao.updateBudgetGroupCarryForward(row.groupId, _carryForward);
-          await _syncCategories(dao, row, _categoryIds);
+        final percentage = int.tryParse(_percentage.text.trim());
+        if (_isAccountLinked && _accountId == null) {
+          _showSnack('연결할 자산을 선택해주세요.');
+          return;
         }
-        await dao.updateBudgetGroupIncludeInTotal(row.groupId, _includeInTotal);
+        if (!_isAccountLinked &&
+            _isPercentage &&
+            (percentage == null || percentage <= 0 || percentage > 1000)) {
+          _showSnack('비율은 1~1000 사이 숫자로 입력해주세요.');
+          return;
+        }
+        await dao.editBudgetGroup(row.groupId, _name.text, () async {
+          await dao.updateBudgetGroupAccountLink(
+            row.groupId,
+            _isAccountLinked ? _accountId : null,
+          );
+          if (!_isAccountLinked) {
+            if (_isPercentage) {
+              await dao.updateBudgetGroupPercentage(row.groupId, percentage);
+            } else {
+              await dao.updateBudgetGroupAmount(
+                row.groupId,
+                parseKRW(_amount.text),
+              );
+            }
+            await dao.updateBudgetGroupAdjustment(
+              row.groupId,
+              parseKRW(_adjustment.text),
+            );
+            await dao.updateBudgetGroupCarryForward(row.groupId, _carryForward);
+            await _syncCategories(dao, row, _categoryIds);
+          }
+          await dao.updateBudgetGroupIncludeInTotal(
+            row.groupId,
+            _includeInTotal,
+          );
+        });
       } else {
         final result = validateBudgetGroup(
           name: _name.text,
@@ -395,6 +404,8 @@ class _BudgetGroupSheetState extends ConsumerState<_BudgetGroupSheet> {
       refreshBudget(ref);
       Navigator.pop(context);
       _showSnack(_isEdit ? '예산을 수정했습니다.' : '예산을 추가했습니다.');
+    } on FormatException catch (e) {
+      if (mounted) setState(() => _nameError = e.message);
     } catch (e) {
       if (mounted) _showSnack('예산 저장에 실패했습니다: $e');
     } finally {
@@ -464,20 +475,19 @@ class _BudgetGroupSheetState extends ConsumerState<_BudgetGroupSheet> {
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            if (!_isEdit)
-              TextField(
-                controller: _name,
-                enabled: !_busy,
-                decoration: const InputDecoration(
-                  labelText: '예산 이름',
-                  border: OutlineInputBorder(),
-                ),
-              )
-            else
-              Text(
-                widget.row!.groupName,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+            TextField(
+              key: const ValueKey('budget-group-name'),
+              controller: _name,
+              enabled: !_busy,
+              onChanged: (_) {
+                if (_nameError != null) setState(() => _nameError = null);
+              },
+              decoration: InputDecoration(
+                labelText: '예산 이름',
+                errorText: _nameError,
+                border: const OutlineInputBorder(),
               ),
+            ),
             const SizedBox(height: 12),
             BudgetTotalSwitch(
               value: _includeInTotal,

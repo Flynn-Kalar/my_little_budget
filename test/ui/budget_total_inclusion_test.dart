@@ -62,6 +62,38 @@ void main() {
 
   for (final mobile in [false, true]) {
     final layout = mobile ? 'mobile' : 'desktop';
+    testWidgets(
+      '$layout rejects duplicate and blank names without partial edits',
+      (tester) async {
+        for (final name in ['생활비', '여행비']) {
+          await db.budgetDao.createBudgetGroup(
+            name: name,
+            month: month,
+            amount: 30000,
+            categoryIds: [category],
+          );
+        }
+        await boot(tester, mobile);
+        await press(
+          tester,
+          find.byTooltip(mobile ? '예산 수정' : '예산 그룹 수정').first,
+        );
+        final field = find.byKey(const ValueKey('budget-group-name'));
+        final original = tester.widget<TextField>(field).controller!.text;
+        await press(tester, find.byType(BudgetTotalSwitch));
+        for (final invalid in ['   ', original == '생활비' ? '여행비' : '생활비']) {
+          await tester.enterText(field, invalid);
+          await press(tester, find.widgetWithText(FilledButton, '저장'));
+          expect(
+            tester.widget<TextField>(field).decoration!.errorText,
+            isNotNull,
+          );
+          final rows = await db.budgetDao.listBudgetGroups(month);
+          expect(rows.map((r) => r.name), unorderedEquals(['생활비', '여행비']));
+          expect(rows.every((r) => r.includeInTotal), isTrue);
+        }
+      },
+    );
     for (final mode in ['fixed', 'percentage', 'account']) {
       testWidgets(
         '$layout $mode edit excludes, cancels and re-includes budget',
@@ -78,6 +110,12 @@ void main() {
           await boot(tester, mobile);
           final edit = find.byTooltip(mobile ? '예산 수정' : '예산 그룹 수정');
           await press(tester, edit);
+          final nameField = find.byKey(const ValueKey('budget-group-name'));
+          expect(
+            tester.widget<TextField>(nameField).controller!.text,
+            '테스트 예산',
+          );
+          await tester.enterText(nameField, '  변경 예산  ');
           expect(
             tester
                 .widget<BudgetTotalSwitch>(find.byType(BudgetTotalSwitch))
@@ -86,6 +124,12 @@ void main() {
           );
           await press(tester, find.byType(BudgetTotalSwitch));
           await press(tester, find.widgetWithText(FilledButton, '저장'));
+          final renamed = (await db.budgetDao.listBudgetGroups(month)).single;
+          expect(renamed.name, '변경 예산');
+          expect(renamed.accountId, mode == 'account' ? account : null);
+          expect(renamed.percentage, mode == 'percentage' ? 10 : null);
+          if (mode != 'account') expect(renamed.categories.single.id, category);
+          if (mode == 'fixed') expect(renamed.amount, 123000);
           expect(
             (await db.budgetDao.listBudgetGroups(month)).single.includeInTotal,
             isFalse,
@@ -93,6 +137,8 @@ void main() {
           expect(find.text('전체 예산 제외'), findsOneWidget);
           expect(find.text('전체 예산에 포함된 그룹이 없습니다.'), findsOneWidget);
           await press(tester, edit);
+          expect(tester.widget<TextField>(nameField).controller!.text, '변경 예산');
+          await tester.enterText(nameField, '취소할 이름');
           expect(
             tester
                 .widget<BudgetTotalSwitch>(find.byType(BudgetTotalSwitch))
@@ -101,6 +147,10 @@ void main() {
           );
           await press(tester, find.byType(BudgetTotalSwitch));
           await press(tester, find.widgetWithText(TextButton, '취소'));
+          expect(
+            (await db.budgetDao.listBudgetGroups(month)).single.name,
+            '변경 예산',
+          );
           expect(
             (await db.budgetDao.listBudgetGroups(month)).single.includeInTotal,
             isFalse,
