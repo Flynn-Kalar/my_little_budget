@@ -24,7 +24,8 @@ function Invoke-GitHubRequest {
 function Assert-ReleaseVersion {
   $publishedTags = @(
     for ($page = 1; ; $page++) {
-      $releases = @(Invoke-GitHubRequest -Method Get -Uri "$api/releases?per_page=100&page=$page")
+      # Invoke-RestMethod returns the JSON array as one pipeline object.
+      $releases = Invoke-GitHubRequest -Method Get -Uri "$api/releases?per_page=100&page=$page"
       foreach ($entry in $releases) {
         if ($entry.draft -eq $false) { $entry.tag_name }
       }
