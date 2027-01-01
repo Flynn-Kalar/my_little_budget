@@ -4,13 +4,14 @@
 
 ## 공개 버전과 개발 상태
 
-- 최신 GitHub 공개 사전 릴리스: **`1.0.0-rc.23+72`** ([릴리스와 변경 내역](https://github.com/Flynn-Kalar/my_little_budget/releases/tag/v1.0.0-rc.23))
+- 최신 GitHub 공개 사전 릴리스: **`1.0.0-rc.24+73`** ([릴리스와 변경 내역](https://github.com/Flynn-Kalar/my_little_budget/releases/tag/v1.0.0-rc.24))
 - GitHub의 Android AAB 공개와 Google Play 배포는 별개입니다. Play 스토어에서 제공하는 버전은 배포 트랙에 따라 다를 수 있습니다.
 
-### rc.23 주요 변경 사항
+### rc.24 주요 변경 사항
 
-- **카드값 정산** — 카드에 출금계좌를 연결한 뒤 ‘카드값 정산’을 누르면 오늘까지의 미납액 전액과 정산 전후의 계좌 잔액을 확인할 수 있습니다. 미납액에는 이전 미납분과 할부 잔여 원금이 포함됩니다. 정산하면 가계부에 이체로 기록되며 실제 계좌에서 돈이 빠져나가지는 않습니다.
-- **거래 프리셋 순서 변경** — PC와 모바일의 거래 프리셋 설정에서 프리셋이 두 개 이상이면 ‘순서 변경’을 눌러 자주 쓰는 항목을 위로 옮길 수 있습니다. 순서는 기기별로 저장되며 새 프리셋은 기존 목록 뒤에 이름순으로 표시됩니다.
+- **메모 검색과 필터** — PC와 모바일에서 제목이나 본문을 검색한 뒤 ‘중요’, ‘내 메모’, ‘체크리스트’, ‘진행 중’, ‘완료’ 필터로 결과를 좁힐 수 있습니다.
+- **PC 메모 보기** — 격자와 목록 중 원하는 방식으로 메모를 보고, 사용자 순서·생성일·수정일·제목순으로 정렬할 수 있습니다. 읽기 화면에서 이전·다음 메모로 이동하거나 화면을 확대할 수 있습니다. 본문을 클릭하면 편집이 시작되고 저장하면 읽기 화면으로 돌아갑니다.
+- **모바일 메모** — 상세 화면에서 별표를 누르면 ‘중요’ 필터로 해당 메모를 모아 볼 수 있습니다. 키보드를 연 상태에서도 서식 도구를 사용할 수 있도록 편집 화면을 조정했습니다.
 
 **rc.9 이전 버전의 Supabase 사용자는 현재 버전으로 업데이트한 뒤 [최신 SQL 전체](supabase/table_sync_v2_schema.sql)를 다시 실행하고 `11 / 11`을 확인하세요.**
 
@@ -38,17 +39,19 @@ rc.18~20에서는 계좌 연동 저축 목표, 자금 용도, 카드 청구 일�
 
 rc.22에서는 예산 그룹 이름을 수정할 수 있게 됐습니다. 모바일에서 긴 메모를 편집할 때 추가 설정까지 스크롤할 수 있으며, PC와 모바일의 Supabase 설정 안내와 상태 표시를 통일했습니다.
 
+rc.23에서는 카드 미납액 전액을 가계부에 이체로 기록하는 ‘카드값 정산’과 기기별 거래 프리셋 순서 변경 기능을 추가했습니다. 카드값 정산은 실제 계좌에서 출금하지 않습니다.
+
 </details>
 
 ## Windows 버전 설치
 
-**[Windows Setup 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.23/MyLittleBudget-Setup-1.0.0-rc.23.exe)** · **[Windows Update 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.23/MyLittleBudget-Update-1.0.0-rc.23.exe)** · **[Android AAB 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.23/MyLittleBudget-Android-1.0.0-rc.23.aab)**
+**[Windows Setup 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.24/MyLittleBudget-Setup-1.0.0-rc.24.exe)** · **[Windows Update 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.24/MyLittleBudget-Update-1.0.0-rc.24.exe)** · **[Android AAB 다운로드](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.24/MyLittleBudget-Android-1.0.0-rc.24.aab)**
 
-1. 처음 설치할 때는 `MyLittleBudget-Setup-1.0.0-rc.23.exe`, 기존 앱을 업데이트할 때는 `MyLittleBudget-Update-1.0.0-rc.23.exe`를 내려받습니다.
+1. 처음 설치할 때는 `MyLittleBudget-Setup-1.0.0-rc.24.exe`, 기존 앱을 업데이트할 때는 `MyLittleBudget-Update-1.0.0-rc.24.exe`를 내려받습니다.
 2. 내려받은 EXE 파일을 실행하고 설치 안내를 따릅니다.
 3. 설치가 끝나면 시작 메뉴의 `나만의 작은 가계부`를 실행합니다.
 
-사용자별 `%LOCALAPPDATA%\Programs\MyLittleBudget`에 설치되므로 관리자 권한이 필요하지 않습니다. 기존 설치와 같은 AppId 및 데이터 저장 위치를 사용해 업그레이드합니다. 두 EXE는 파일명만 다른 동일한 전체 설치 패키지이며 [SHA256SUMS.txt](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.23/SHA256SUMS.txt)로 검증할 수 있습니다.
+사용자별 `%LOCALAPPDATA%\Programs\MyLittleBudget`에 설치되므로 관리자 권한이 필요하지 않습니다. 기존 설치와 같은 AppId 및 데이터 저장 위치를 사용해 업그레이드합니다. 두 EXE는 파일명만 다른 동일한 전체 설치 패키지이며 [SHA256SUMS.txt](https://github.com/Flynn-Kalar/my_little_budget/releases/download/v1.0.0-rc.24/SHA256SUMS.txt)로 검증할 수 있습니다.
 
 Android AAB는 Google Play 업로드용 번들입니다. 휴대전화에서 직접 설치하는 APK 파일과는 다릅니다.
 
@@ -198,8 +201,8 @@ release 빌드와 Setup 생성을 한 번에 실행:
 설치·업데이트 산출물:
 
 ```text
-installer\output\MyLittleBudget-Setup-1.0.0-rc.23.exe
-installer\output\MyLittleBudget-Update-1.0.0-rc.23.exe
+installer\output\MyLittleBudget-Setup-1.0.0-rc.24.exe
+installer\output\MyLittleBudget-Update-1.0.0-rc.24.exe
 installer\output\SHA256SUMS.txt
 ```
 

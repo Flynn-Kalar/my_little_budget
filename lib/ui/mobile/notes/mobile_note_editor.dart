@@ -135,7 +135,7 @@ class MobileNoteEditorState extends State<MobileNoteEditor>
     final caret = _caret();
     final viewport = _bounds(
       widget.formViewportKey.currentContext,
-    )?.deflate(12);
+    )?.deflate(18);
     if (caret == null || viewport == null) return;
     final delta = caret.top < viewport.top
         ? caret.top - viewport.top
@@ -160,6 +160,9 @@ class MobileNoteEditorState extends State<MobileNoteEditor>
     scrollController: widget.scrollController,
     editorKey: _editorKey,
     minHeight: 220,
+    bordered: false,
+    contentPadding: EdgeInsets.zero,
+    lineHeight: 1.6,
     scrollable: false,
     showToolbar: false,
   );

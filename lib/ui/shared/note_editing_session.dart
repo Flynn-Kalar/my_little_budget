@@ -348,8 +348,8 @@ class NoteEditingSessionState extends State<NoteEditingSession> {
     }
   }
 
-  Widget status({String? error}) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
+  Widget status({String? error, bool alignEnd = false}) => Padding(
+    padding: alignEnd ? EdgeInsets.zero : const EdgeInsets.only(bottom: 8),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -363,6 +363,7 @@ class NoteEditingSessionState extends State<NoteEditingSession> {
                     ? '이 기기에 임시 저장됨'
                     : '작성 중'
               : '변경사항 없음',
+          textAlign: alignEnd ? TextAlign.end : null,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         if (error != null || _draftError != null)
@@ -390,10 +391,7 @@ class NoteEditingSessionState extends State<NoteEditingSession> {
     return PopScope<Object?>(
       canPop:
           _allowPop ||
-          (_ready &&
-              !_recovering &&
-              !widget.busy &&
-              !widget.editing),
+          (_ready && !_recovering && !widget.busy && !widget.editing),
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(requestExit());
       },

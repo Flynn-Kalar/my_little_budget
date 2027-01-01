@@ -23,6 +23,7 @@ class RichNoteEditor extends StatefulWidget {
     this.showToolbar = true,
     this.contentPadding = const EdgeInsets.all(12),
     this.lineHeight,
+    this.baseFontSize = 18,
     this.onReadOnlyTap,
   });
 
@@ -39,6 +40,7 @@ class RichNoteEditor extends StatefulWidget {
   final bool showToolbar;
   final EdgeInsetsGeometry contentPadding;
   final double? lineHeight;
+  final double baseFontSize;
   final VoidCallback? onReadOnlyTap;
 
   static const _fontSizeItems = <String, String>{
@@ -184,7 +186,7 @@ class _RichNoteEditorState extends State<RichNoteEditor> {
           customStyles: DefaultStyles(
             paragraph: styles.paragraph!.copyWith(
               style: styles.paragraph!.style.copyWith(
-                fontSize: 18,
+                fontSize: widget.baseFontSize,
                 height: widget.lineHeight,
               ),
             ),
@@ -207,7 +209,7 @@ class _RichNoteEditorState extends State<RichNoteEditor> {
                 );
               },
               style: styles.lists!.style.copyWith(
-                fontSize: 18,
+                fontSize: widget.baseFontSize,
                 height: widget.lineHeight,
               ),
             ),
@@ -416,6 +418,7 @@ class RichNoteViewer extends StatefulWidget {
     this.scrollable = true,
     this.contentPadding = const EdgeInsets.all(12),
     this.lineHeight,
+    this.baseFontSize = 18,
   });
 
   final Document document;
@@ -426,6 +429,7 @@ class RichNoteViewer extends StatefulWidget {
   final bool scrollable;
   final EdgeInsetsGeometry contentPadding;
   final double? lineHeight;
+  final double baseFontSize;
   final FutureOr<void> Function(int checklistIndex, bool isChecked)?
   onChecklistToggle;
 
@@ -500,6 +504,7 @@ class _RichNoteViewerState extends State<RichNoteViewer> {
       scrollable: widget.scrollable,
       contentPadding: widget.contentPadding,
       lineHeight: widget.lineHeight,
+      baseFontSize: widget.baseFontSize,
       onReadOnlyTap: widget.onTap,
     );
 

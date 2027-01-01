@@ -99,6 +99,78 @@ Future<void> tapVisible(WidgetTester tester, Finder target) async {
 }
 
 void main() {
+  noteTest('mobile important filter and search follow the detail star', (
+    tester,
+  ) async {
+    final db = await setup(tester, true);
+    final id = await db.notesDao.saveNote(title: '생활비', content: '정기 결제');
+    await db.notesDao.saveNote(title: '여행', content: '경비');
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('생활비'));
+    await tapVisible(tester, find.byType(NoteStarButton));
+    expect((await db.notesDao.getNote(id))!.pinned, isTrue);
+    await tapVisible(tester, find.byType(BackButton));
+    await tapVisible(tester, find.text('중요'));
+    expect(find.text('생활비'), findsOneWidget);
+    expect(find.text('여행'), findsNothing);
+    await tapVisible(tester, find.byTooltip('메모 검색'));
+    await tester.enterText(find.byType(TextField), '경비');
+    await tester.pumpAndSettle();
+    expect(find.text('표시할 메모가 없습니다.'), findsOneWidget);
+    await tapVisible(tester, find.text('전체'));
+    expect(find.text('여행'), findsOneWidget);
+    await tapVisible(tester, find.byTooltip('검색 닫기'));
+    expect(find.text('생활비'), findsOneWidget);
+  });
+
+  noteTest('desktop grid and list open a viewer and save returns to viewing', (
+    tester,
+  ) async {
+    final db = await setup(tester, false);
+    await db.notesDao.saveNote(title: '나들이', content: '경비');
+    await db.notesDao.saveNote(title: '가계부', content: '생활비');
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byTooltip('메모 정렬'));
+    await tapVisible(tester, find.text('제목순'));
+    expect(
+      tester.getTopLeft(find.text('가계부')).dx,
+      lessThan(tester.getTopLeft(find.text('나들이')).dx),
+    );
+    await tapVisible(tester, find.byTooltip('목록 보기'));
+    expect(
+      tester.getTopLeft(find.text('가계부')).dy,
+      lessThan(tester.getTopLeft(find.text('나들이')).dy),
+    );
+    await tapVisible(tester, find.text('가계부'));
+    expect(find.text('저장'), findsNothing);
+    expect(find.byType(RichNoteToolbar), findsNothing);
+    await tapVisible(tester, find.byTooltip('다음 메모'));
+    expect(find.byTooltip('이전 메모'), findsOneWidget);
+    await tapVisible(tester, find.byTooltip('확대'));
+    await tapVisible(tester, find.byTooltip('이전 메모'));
+    await tapVisible(tester, find.byType(RichNoteViewer));
+    expect(find.byType(RichNoteToolbar), findsOneWidget);
+    expect(find.byTooltip('다음 메모'), findsNothing);
+    expect(tester.widget<TextField>(titleField).controller!.text, '가계부');
+    await tester.enterText(titleField, '가계부 정리');
+    final save = find.widgetWithText(OutlinedButton, '저장');
+    final button = tester.widget<OutlinedButton>(save);
+    expect(button.onPressed, isNotNull);
+    expect(button.style!.side!.resolve({})!.color, const Color(0xff00bc55));
+    await tester.binding.setSurfaceSize(const Size(760, 580));
+    await tester.pumpAndSettle();
+    expect(save.hitTestable(), findsOneWidget);
+    await tapVisible(tester, save);
+    expect(find.text('저장'), findsNothing);
+    expect(find.byType(RichNoteViewer), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Dialog), matching: find.text('가계부 정리')),
+      findsOneWidget,
+    );
+    await tapVisible(tester, find.text('닫기'));
+    expect(find.text('가계부 정리'), findsOneWidget);
+  });
+
   noteTest('desktop dialog blank padding edits without a visible edit area', (
     tester,
   ) async {
@@ -528,7 +600,19 @@ void main() {
         final bottom = render.localToGlobal(caret.bottomRight).dy;
         expect(top, greaterThanOrEqualTo(viewport().top - 1));
         expect(bottom, lessThanOrEqualTo(viewport().bottom + 1));
-        expect(bottom, lessThan(tester.getTopLeft(find.text('저장')).dy));
+        final toolbar = tester.getRect(find.byType(RichNoteToolbar));
+        expect(bottom, lessThan(toolbar.top));
+        final media = MediaQuery.of(
+          tester.element(find.byType(NoteEditingSession)),
+        );
+        expect(
+          toolbar.bottom,
+          lessThanOrEqualTo(
+            tester.getRect(find.byType(NoteEditingSession)).bottom -
+                media.viewInsets.bottom +
+                1,
+          ),
+        );
         expect(editor.controller.selection, selection);
       }
 
@@ -722,7 +806,10 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tapVisible(tester, find.text('상단 고정'));
+        await tapVisible(
+          tester,
+          mobile ? find.byType(NoteStarButton) : find.text('상단 고정'),
+        );
         await tester.pump(const Duration(seconds: 2));
         final session = tester.state<NoteEditingSessionState>(
           find.byType(NoteEditingSession),
@@ -763,9 +850,15 @@ void main() {
         expect(restoredGoal.goal.currentAmount, 500000);
         expect(restoredGoal.goal.dueDate, DateTime(2027, 1, 1));
         expect(
-          tester
-              .widget<FilterChip>(find.widgetWithText(FilterChip, '상단 고정'))
-              .selected,
+          mobile
+              ? tester
+                    .widget<NoteStarButton>(find.byType(NoteStarButton))
+                    .selected
+              : tester
+                    .widget<FilterChip>(
+                      find.widgetWithText(FilterChip, '상단 고정'),
+                    )
+                    .selected,
           isTrue,
         );
         await tapVisible(tester, find.text('저장'));

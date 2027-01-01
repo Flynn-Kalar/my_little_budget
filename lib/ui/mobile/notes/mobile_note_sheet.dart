@@ -23,12 +23,8 @@ class _MobileNoteSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     NoteWithChecklist? entry,
   }) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      enableDrag: false,
-      useSafeArea: true,
-      builder: (_) => _MobileNoteSheet(entry: entry),
+    return Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute(builder: (_) => _MobileNoteSheet(entry: entry)),
     );
   }
 
@@ -548,492 +544,474 @@ class _MobileNoteSheetState extends ConsumerState<_MobileNoteSheet> {
     final notificationSupported = ref
         .watch(noteNotificationServiceProvider)
         .isSupported;
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 12,
-        bottom: mobileBottomPadding(context, spacing: 20),
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        surfaceTintColor: Colors.transparent,
+        leadingWidth: 68,
+        leading: TextButton(
+          onPressed: _busy ? null : () => session.requestExit(),
+          child: const Text('취소'),
+        ),
+        actions: [
+          NoteStarButton(
+            selected: _pinned,
+            onPressed: _busy ? null : () => setState(() => _pinned = !_pinned),
+          ),
+          if (_note != null)
+            IconButton(
+              tooltip: '삭제',
+              onPressed: _busy ? null : _delete,
+              icon: const Icon(Icons.delete_outline),
+            ),
+          TextButton(onPressed: _busy ? null : _save, child: const Text('저장')),
+        ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          session.status(error: _error),
-          RichNoteToolbar(controller: _richController, compact: true),
-          Flexible(
-            child: ClipRect(
-              key: _formViewportKey,
-              child: NotificationListener<UserScrollNotification>(
-                onNotification: (notification) =>
-                    _mobileEditorKey.currentState?.handleUserScroll(
-                      notification,
-                    ) ??
-                    false,
-                child: SingleChildScrollView(
-                  controller: _formScroll,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(
-                        child: Container(
-                          width: 36,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).dividerColor,
-                            borderRadius: BorderRadius.circular(2),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: ClipRect(
+                key: _formViewportKey,
+                child: NotificationListener<UserScrollNotification>(
+                  onNotification: (notification) =>
+                      _mobileEditorKey.currentState?.handleUserScroll(
+                        notification,
+                      ) ??
+                      false,
+                  child: SingleChildScrollView(
+                    controller: _formScroll,
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        NoteSectionLabel(
+                          label: _entry == null ? '내 메모' : noteSection(_entry),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _title,
+                          autofocus: _note == null,
+                          maxLength: 120,
+                          maxLines: null,
+                          textInputAction: TextInputAction.next,
+                          onSubmitted: (_) => _richFocus.requestFocus(),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                fontSize: 29,
+                                height: 1.25,
+                                fontWeight: FontWeight.w800,
+                              ),
+                          decoration: const InputDecoration(
+                            labelText: '제목',
+                            floatingLabelBehavior: FloatingLabelBehavior.never,
+                            isCollapsed: true,
+                            filled: false,
+                            counterText: '',
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 18),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _note == null ? '새 메모' : '메모 수정',
-                              style: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(fontWeight: FontWeight.w800),
-                            ),
-                          ),
-                          if (_note != null)
-                            IconButton(
-                              tooltip: '삭제',
-                              onPressed: _busy ? null : _delete,
-                              icon: const Icon(Icons.delete_outline),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      TextField(
-                        controller: _title,
-                        autofocus: _note == null,
-                        maxLength: 120,
-                        decoration: InputDecoration(
-                          labelText: '제목',
-                          errorText: _error,
+                        const SizedBox(height: 20),
+                        MobileNoteEditor(
+                          controller: _richController,
+                          focusNode: _richFocus,
+                          scrollController: _richScroll,
+                          key: _mobileEditorKey,
+                          formScrollController: _formScroll,
+                          formViewportKey: _formViewportKey,
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      MobileNoteEditor(
-                        controller: _richController,
-                        focusNode: _richFocus,
-                        scrollController: _richScroll,
-                        key: _mobileEditorKey,
-                        formScrollController: _formScroll,
-                        formViewportKey: _formViewportKey,
-                      ),
-                      const SizedBox(height: 16),
-                      ExpansionTile(
-                        title: const Text('추가 설정'),
-                        subtitle: Text(noteScheduleLabel(_scheduleType)),
-                        children: [
-                          DropdownButtonFormField<NoteScheduleType>(
-                            initialValue: _scheduleType,
-                            decoration: const InputDecoration(
-                              labelText: '일정 유형',
-                            ),
-                            items: [
-                              for (final type in NoteScheduleType.values)
-                                DropdownMenuItem(
-                                  value: type,
-                                  child: Text(noteScheduleLabel(type)),
-                                ),
-                            ],
-                            onChanged: (value) => setState(
-                              () => _scheduleType =
-                                  value ?? NoteScheduleType.none,
-                            ),
-                          ),
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            value: _showOnCalendar,
-                            onChanged: _busy
-                                ? null
-                                : (value) =>
-                                      setState(() => _showOnCalendar = value),
-                            title: const Text('캘린더에 표시'),
-                            subtitle: const Text(
-                              '꺼두면 알림이나 반복 설정이 있어도 캘린더에는 보이지 않습니다.',
-                            ),
-                          ),
-                          MobileReminderOptions(
-                            key: ValueKey('reminder-options-${_note?.id}'),
-                            load: () async =>
-                                _reminderOptions ??
-                                (_note == null
-                                    ? const ReminderOptions()
-                                    : ReminderStore(
-                                        ref.read(appDatabaseProvider),
-                                      ).options(_note!.id)),
-                            schedule: _schedule(),
-                            onChanged: (v) =>
-                                setState(() => _reminderOptions = v),
-                          ),
-                          if (_scheduleType == NoteScheduleType.once)
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: const Icon(Icons.notifications_outlined),
-                              title: Text(
-                                _oneTimeAt == null
-                                    ? '알림 날짜와 시간 선택'
-                                    : formatNoteReminder(_oneTimeAt!),
+                        const SizedBox(height: 16),
+                        ExpansionTile(
+                          title: const Text('추가 설정'),
+                          subtitle: Text(noteScheduleLabel(_scheduleType)),
+                          children: [
+                            DropdownButtonFormField<NoteScheduleType>(
+                              initialValue: _scheduleType,
+                              decoration: const InputDecoration(
+                                labelText: '일정 유형',
                               ),
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: _pickOneTime,
+                              items: [
+                                for (final type in NoteScheduleType.values)
+                                  DropdownMenuItem(
+                                    value: type,
+                                    child: Text(noteScheduleLabel(type)),
+                                  ),
+                              ],
+                              onChanged: (value) => setState(
+                                () => _scheduleType =
+                                    value ?? NoteScheduleType.none,
+                              ),
                             ),
-                          if (_scheduleType == NoteScheduleType.once) ...[
                             SwitchListTile(
                               contentPadding: EdgeInsets.zero,
-                              value:
-                                  notificationSupported && _notificationEnabled,
-                              onChanged: notificationSupported
-                                  ? (value) => setState(
-                                      () => _notificationEnabled = value,
-                                    )
-                                  : null,
-                              title: const Text('Android 시스템 알림'),
-                              subtitle: Text(
-                                notificationSupported
-                                    ? '이 기기에서만 알림을 보냅니다. 알람 설정은 동기화하지 않습니다.'
-                                    : 'Android 기기에서만 지원합니다.',
+                              value: _showOnCalendar,
+                              onChanged: _busy
+                                  ? null
+                                  : (value) =>
+                                        setState(() => _showOnCalendar = value),
+                              title: const Text('캘린더에 표시'),
+                              subtitle: const Text(
+                                '꺼두면 알림이나 반복 설정이 있어도 캘린더에는 보이지 않습니다.',
                               ),
                             ),
-                            if (notificationSupported &&
-                                _notificationEnabled) ...[
-                              TextField(
-                                controller: _notificationLeadMinutes,
-                                keyboardType: TextInputType.text,
-                                decoration: const InputDecoration(
-                                  labelText: '추가 사전 알림',
-                                  helperText: '분 단위, 쉼표로 구분. 예: 10, 60, 1440',
-                                ),
-                              ),
-                              TextField(
-                                controller: _snoozeMinutes,
-                                keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(
-                                  labelText: '스누즈',
-                                  suffixText: '분',
-                                ),
-                              ),
-                            ],
-                          ],
-                          if (_scheduleType.isRepeating) ...[
-                            _MobileTimeTile(
-                              label: '리셋 시각',
-                              value: _resetTime,
-                              icon: Icons.restart_alt,
-                              onTap: () => _pickTime(notification: false),
+                            MobileReminderOptions(
+                              key: ValueKey('reminder-options-${_note?.id}'),
+                              load: () async =>
+                                  _reminderOptions ??
+                                  (_note == null
+                                      ? const ReminderOptions()
+                                      : ReminderStore(
+                                          ref.read(appDatabaseProvider),
+                                        ).options(_note!.id)),
+                              schedule: _schedule(),
+                              onChanged: (v) =>
+                                  setState(() => _reminderOptions = v),
                             ),
-                            if (_scheduleType == NoteScheduleType.weekly)
-                              DropdownButtonFormField<int>(
-                                initialValue: _weekday,
-                                decoration: const InputDecoration(
-                                  labelText: '리셋 요일',
-                                ),
-                                items: [
-                                  for (var day = 1; day <= 7; day++)
-                                    DropdownMenuItem(
-                                      value: day,
-                                      child: Text(noteWeekdayLabel(day)),
-                                    ),
-                                ],
-                                onChanged: (value) => setState(
-                                  () => _weekday = value ?? DateTime.monday,
-                                ),
-                              ),
-                            if (_scheduleType == NoteScheduleType.weekly) ...[
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 8,
-                                children: [
-                                  for (var day = 1; day <= 7; day++)
-                                    FilterChip(
-                                      selected: _weekdays.contains(day),
-                                      onSelected: (selected) => setState(() {
-                                        if (selected) {
-                                          _weekdays.add(day);
-                                        } else {
-                                          _weekdays.remove(day);
-                                        }
-                                      }),
-                                      label: Text(noteWeekdayLabel(day)),
-                                    ),
-                                ],
-                              ),
-                            ],
-                            if (_scheduleType == NoteScheduleType.monthly)
-                              TextField(
-                                controller: _dayOfMonth,
-                                keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(
-                                  labelText: '매월 리셋 날짜',
-                                  suffixText: '일',
-                                ),
-                              ),
-                            if (_scheduleType == NoteScheduleType.yearly) ...[
-                              TextField(
-                                controller: _dayOfMonth,
-                                keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(
-                                  labelText: '매년 리셋 날짜',
-                                  suffixText: '일',
-                                ),
-                              ),
+                            if (_scheduleType == NoteScheduleType.once)
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
-                                title: const Text('매년 기준 월'),
-                                subtitle: Text('${_anchorDate.month}월'),
-                                trailing: const Icon(
-                                  Icons.calendar_month_outlined,
+                                leading: const Icon(
+                                  Icons.notifications_outlined,
                                 ),
-                                onTap: _pickAnchorDate,
-                              ),
-                            ],
-                            if (_scheduleType == NoteScheduleType.interval) ...[
-                              TextField(
-                                controller: _intervalDays,
-                                keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(
-                                  labelText: '반복 간격',
-                                  suffixText: '일',
+                                title: Text(
+                                  _oneTimeAt == null
+                                      ? '알림 날짜와 시간 선택'
+                                      : formatNoteReminder(_oneTimeAt!),
                                 ),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: _pickOneTime,
                               ),
-                              ListTile(
+                            if (_scheduleType == NoteScheduleType.once) ...[
+                              SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
-                                title: const Text('반복 기준일'),
-                                subtitle: Text(noteDateKey(_anchorDate)),
-                                trailing: const Icon(
-                                  Icons.calendar_month_outlined,
-                                ),
-                                onTap: _pickAnchorDate,
-                              ),
-                            ],
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              value:
-                                  notificationSupported && _notificationEnabled,
-                              onChanged: notificationSupported
-                                  ? (value) => setState(
-                                      () => _notificationEnabled = value,
-                                    )
-                                  : null,
-                              title: const Text('Android 시스템 알림'),
-                              subtitle: Text(
-                                notificationSupported
-                                    ? '이 기기에서만 알림을 보냅니다. 정확한 알람 권한이 필요합니다.'
-                                    : 'Android 기기에서만 지원합니다.',
-                              ),
-                            ),
-                            if (notificationSupported &&
-                                _notificationEnabled &&
-                                _scheduleType != NoteScheduleType.daily)
-                              TextField(
-                                controller: _notificationDaysBefore,
-                                keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(
-                                  labelText: '리셋 며칠 전 알림',
-                                  suffixText: '일 전',
+                                value:
+                                    notificationSupported &&
+                                    _notificationEnabled,
+                                onChanged: notificationSupported
+                                    ? (value) => setState(
+                                        () => _notificationEnabled = value,
+                                      )
+                                    : null,
+                                title: const Text('Android 시스템 알림'),
+                                subtitle: Text(
+                                  notificationSupported
+                                      ? '이 기기에서만 알림을 보냅니다. 알람 설정은 동기화하지 않습니다.'
+                                      : 'Android 기기에서만 지원합니다.',
                                 ),
                               ),
-                            if (notificationSupported && _notificationEnabled)
-                              _MobileTimeTile(
-                                label: '알림 시각',
-                                value: _notificationTime,
-                                icon: Icons.notifications_active_outlined,
-                                onTap: () => _pickTime(notification: true),
-                              ),
-                            if (notificationSupported &&
-                                _notificationEnabled &&
-                                _scheduleType != NoteScheduleType.daily)
-                              TextField(
-                                controller: _notificationExtraDaysBefore,
-                                keyboardType: TextInputType.text,
-                                decoration: const InputDecoration(
-                                  labelText: '추가 알림일',
-                                  helperText: '리셋 며칠 전인지 쉼표로 구분. 예: 1, 3, 7',
+                              if (notificationSupported &&
+                                  _notificationEnabled) ...[
+                                TextField(
+                                  controller: _notificationLeadMinutes,
+                                  keyboardType: TextInputType.text,
+                                  decoration: const InputDecoration(
+                                    labelText: '추가 사전 알림',
+                                    helperText: '분 단위, 쉼표로 구분. 예: 10, 60, 1440',
+                                  ),
                                 ),
-                              ),
-                            if (notificationSupported && _notificationEnabled)
-                              TextField(
-                                controller: _snoozeMinutes,
-                                keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(
-                                  labelText: '스누즈',
-                                  suffixText: '분',
-                                ),
-                              ),
-                          ],
-                          if (notificationSupported &&
-                              ((_scheduleType == NoteScheduleType.once &&
-                                      _notificationEnabled) ||
-                                  (_scheduleType.isRepeating &&
-                                      _notificationEnabled))) ...[
-                            const Divider(height: 28),
-                            Text(
-                              '알람 소리',
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
-                            const SizedBox(height: 8),
-                            SegmentedButton<NoteAlarmSoundKind>(
-                              segments: const [
-                                ButtonSegment(
-                                  value: NoteAlarmSoundKind.system,
-                                  label: Text('시스템 음원'),
-                                ),
-                                ButtonSegment(
-                                  value: NoteAlarmSoundKind.custom,
-                                  label: Text('내 파일'),
+                                TextField(
+                                  controller: _snoozeMinutes,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    labelText: '스누즈',
+                                    suffixText: '분',
+                                  ),
                                 ),
                               ],
-                              selected: {_alarmSettings.soundKind},
-                              onSelectionChanged: (value) => setState(() {
-                                _alarmSettings = _alarmSettings.copyWith(
-                                  soundKind: value.first,
-                                );
-                              }),
-                            ),
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: const Icon(Icons.music_note),
-                              title: Text(
-                                _alarmSettings.soundName ??
-                                    (_alarmSettings.soundKind ==
-                                            NoteAlarmSoundKind.system
-                                        ? '기본 알람음'
-                                        : '음원 파일을 선택하세요'),
+                            ],
+                            if (_scheduleType.isRepeating) ...[
+                              _MobileTimeTile(
+                                label: '리셋 시각',
+                                value: _resetTime,
+                                icon: Icons.restart_alt,
+                                onTap: () => _pickTime(notification: false),
                               ),
-                              trailing: TextButton(
-                                onPressed:
-                                    _alarmSettings.soundKind ==
-                                        NoteAlarmSoundKind.system
-                                    ? _pickSystemSound
-                                    : _pickCustomSound,
-                                child: const Text('선택'),
-                              ),
-                            ),
-                            if (_alarmSettings.soundKind ==
-                                    NoteAlarmSoundKind.custom &&
-                                _audioDurationMs != null &&
-                                _audioDurationMs! >= 1000) ...[
-                              Text(
-                                '재생 구간 ${_formatDuration(_alarmSettings.clipStartMs)} – '
-                                '${_formatDuration(_alarmSettings.clipEndMs ?? _audioDurationMs!)}',
-                              ),
-                              RangeSlider(
-                                min: 0,
-                                max: _audioDurationMs!.toDouble(),
-                                divisions: (_audioDurationMs! ~/ 500).clamp(
-                                  2,
-                                  1000,
-                                ),
-                                values: RangeValues(
-                                  _alarmSettings.clipStartMs.toDouble().clamp(
-                                    0.0,
-                                    (_audioDurationMs! - 1000).toDouble(),
+                              if (_scheduleType == NoteScheduleType.weekly)
+                                DropdownButtonFormField<int>(
+                                  initialValue: _weekday,
+                                  decoration: const InputDecoration(
+                                    labelText: '리셋 요일',
                                   ),
-                                  (_alarmSettings.clipEndMs ??
-                                          _audioDurationMs!)
-                                      .toDouble()
-                                      .clamp(
-                                        1000.0,
-                                        _audioDurationMs!.toDouble(),
+                                  items: [
+                                    for (var day = 1; day <= 7; day++)
+                                      DropdownMenuItem(
+                                        value: day,
+                                        child: Text(noteWeekdayLabel(day)),
                                       ),
+                                  ],
+                                  onChanged: (value) => setState(
+                                    () => _weekday = value ?? DateTime.monday,
+                                  ),
                                 ),
-                                onChanged: (values) => setState(() {
-                                  final start = values.start.round();
-                                  final end = values.end.round();
-                                  if (end - start >= 1000) {
-                                    _alarmSettings = _alarmSettings.copyWith(
-                                      clipStartMs: start,
-                                      clipEndMs: end,
-                                    );
-                                  }
+                              if (_scheduleType == NoteScheduleType.weekly) ...[
+                                const SizedBox(height: 8),
+                                Wrap(
+                                  spacing: 8,
+                                  children: [
+                                    for (var day = 1; day <= 7; day++)
+                                      FilterChip(
+                                        selected: _weekdays.contains(day),
+                                        onSelected: (selected) => setState(() {
+                                          if (selected) {
+                                            _weekdays.add(day);
+                                          } else {
+                                            _weekdays.remove(day);
+                                          }
+                                        }),
+                                        label: Text(noteWeekdayLabel(day)),
+                                      ),
+                                  ],
+                                ),
+                              ],
+                              if (_scheduleType == NoteScheduleType.monthly)
+                                TextField(
+                                  controller: _dayOfMonth,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    labelText: '매월 리셋 날짜',
+                                    suffixText: '일',
+                                  ),
+                                ),
+                              if (_scheduleType == NoteScheduleType.yearly) ...[
+                                TextField(
+                                  controller: _dayOfMonth,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    labelText: '매년 리셋 날짜',
+                                    suffixText: '일',
+                                  ),
+                                ),
+                                ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: const Text('매년 기준 월'),
+                                  subtitle: Text('${_anchorDate.month}월'),
+                                  trailing: const Icon(
+                                    Icons.calendar_month_outlined,
+                                  ),
+                                  onTap: _pickAnchorDate,
+                                ),
+                              ],
+                              if (_scheduleType ==
+                                  NoteScheduleType.interval) ...[
+                                TextField(
+                                  controller: _intervalDays,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    labelText: '반복 간격',
+                                    suffixText: '일',
+                                  ),
+                                ),
+                                ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: const Text('반복 기준일'),
+                                  subtitle: Text(noteDateKey(_anchorDate)),
+                                  trailing: const Icon(
+                                    Icons.calendar_month_outlined,
+                                  ),
+                                  onTap: _pickAnchorDate,
+                                ),
+                              ],
+                              SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                value:
+                                    notificationSupported &&
+                                    _notificationEnabled,
+                                onChanged: notificationSupported
+                                    ? (value) => setState(
+                                        () => _notificationEnabled = value,
+                                      )
+                                    : null,
+                                title: const Text('Android 시스템 알림'),
+                                subtitle: Text(
+                                  notificationSupported
+                                      ? '이 기기에서만 알림을 보냅니다. 정확한 알람 권한이 필요합니다.'
+                                      : 'Android 기기에서만 지원합니다.',
+                                ),
+                              ),
+                              if (notificationSupported &&
+                                  _notificationEnabled &&
+                                  _scheduleType != NoteScheduleType.daily)
+                                TextField(
+                                  controller: _notificationDaysBefore,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    labelText: '리셋 며칠 전 알림',
+                                    suffixText: '일 전',
+                                  ),
+                                ),
+                              if (notificationSupported && _notificationEnabled)
+                                _MobileTimeTile(
+                                  label: '알림 시각',
+                                  value: _notificationTime,
+                                  icon: Icons.notifications_active_outlined,
+                                  onTap: () => _pickTime(notification: true),
+                                ),
+                              if (notificationSupported &&
+                                  _notificationEnabled &&
+                                  _scheduleType != NoteScheduleType.daily)
+                                TextField(
+                                  controller: _notificationExtraDaysBefore,
+                                  keyboardType: TextInputType.text,
+                                  decoration: const InputDecoration(
+                                    labelText: '추가 알림일',
+                                    helperText: '리셋 며칠 전인지 쉼표로 구분. 예: 1, 3, 7',
+                                  ),
+                                ),
+                              if (notificationSupported && _notificationEnabled)
+                                TextField(
+                                  controller: _snoozeMinutes,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    labelText: '스누즈',
+                                    suffixText: '분',
+                                  ),
+                                ),
+                            ],
+                            if (notificationSupported &&
+                                ((_scheduleType == NoteScheduleType.once &&
+                                        _notificationEnabled) ||
+                                    (_scheduleType.isRepeating &&
+                                        _notificationEnabled))) ...[
+                              const Divider(height: 28),
+                              Text(
+                                '알람 소리',
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 8),
+                              SegmentedButton<NoteAlarmSoundKind>(
+                                segments: const [
+                                  ButtonSegment(
+                                    value: NoteAlarmSoundKind.system,
+                                    label: Text('시스템 음원'),
+                                  ),
+                                  ButtonSegment(
+                                    value: NoteAlarmSoundKind.custom,
+                                    label: Text('내 파일'),
+                                  ),
+                                ],
+                                selected: {_alarmSettings.soundKind},
+                                onSelectionChanged: (value) => setState(() {
+                                  _alarmSettings = _alarmSettings.copyWith(
+                                    soundKind: value.first,
+                                  );
                                 }),
                               ),
-                            ],
-                            Row(
-                              children: [
-                                OutlinedButton.icon(
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.music_note),
+                                title: Text(
+                                  _alarmSettings.soundName ??
+                                      (_alarmSettings.soundKind ==
+                                              NoteAlarmSoundKind.system
+                                          ? '기본 알람음'
+                                          : '음원 파일을 선택하세요'),
+                                ),
+                                trailing: TextButton(
                                   onPressed:
                                       _alarmSettings.soundKind ==
-                                              NoteAlarmSoundKind.system ||
-                                          _alarmSettings.soundUri != null
-                                      ? () => ref
-                                            .read(
-                                              noteNotificationServiceProvider,
-                                            )
-                                            .preview(_alarmSettings)
-                                      : null,
-                                  icon: const Icon(Icons.play_arrow),
-                                  label: const Text('미리듣기'),
+                                          NoteAlarmSoundKind.system
+                                      ? _pickSystemSound
+                                      : _pickCustomSound,
+                                  child: const Text('선택'),
                                 ),
-                                const SizedBox(width: 8),
-                                TextButton(
-                                  onPressed: () => ref
-                                      .read(noteNotificationServiceProvider)
-                                      .stopPreview(),
-                                  child: const Text('정지'),
+                              ),
+                              if (_alarmSettings.soundKind ==
+                                      NoteAlarmSoundKind.custom &&
+                                  _audioDurationMs != null &&
+                                  _audioDurationMs! >= 1000) ...[
+                                Text(
+                                  '재생 구간 ${_formatDuration(_alarmSettings.clipStartMs)} – '
+                                  '${_formatDuration(_alarmSettings.clipEndMs ?? _audioDurationMs!)}',
+                                ),
+                                RangeSlider(
+                                  min: 0,
+                                  max: _audioDurationMs!.toDouble(),
+                                  divisions: (_audioDurationMs! ~/ 500).clamp(
+                                    2,
+                                    1000,
+                                  ),
+                                  values: RangeValues(
+                                    _alarmSettings.clipStartMs.toDouble().clamp(
+                                      0.0,
+                                      (_audioDurationMs! - 1000).toDouble(),
+                                    ),
+                                    (_alarmSettings.clipEndMs ??
+                                            _audioDurationMs!)
+                                        .toDouble()
+                                        .clamp(
+                                          1000.0,
+                                          _audioDurationMs!.toDouble(),
+                                        ),
+                                  ),
+                                  onChanged: (values) => setState(() {
+                                    final start = values.start.round();
+                                    final end = values.end.round();
+                                    if (end - start >= 1000) {
+                                      _alarmSettings = _alarmSettings.copyWith(
+                                        clipStartMs: start,
+                                        clipEndMs: end,
+                                      );
+                                    }
+                                  }),
                                 ),
                               ],
-                            ),
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              value: _alarmSettings.vibrationEnabled,
-                              onChanged: (value) => setState(() {
-                                _alarmSettings = _alarmSettings.copyWith(
-                                  vibrationEnabled: value,
-                                );
-                              }),
-                              title: const Text('진동'),
-                            ),
+                              Row(
+                                children: [
+                                  OutlinedButton.icon(
+                                    onPressed:
+                                        _alarmSettings.soundKind ==
+                                                NoteAlarmSoundKind.system ||
+                                            _alarmSettings.soundUri != null
+                                        ? () => ref
+                                              .read(
+                                                noteNotificationServiceProvider,
+                                              )
+                                              .preview(_alarmSettings)
+                                        : null,
+                                    icon: const Icon(Icons.play_arrow),
+                                    label: const Text('미리듣기'),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  TextButton(
+                                    onPressed: () => ref
+                                        .read(noteNotificationServiceProvider)
+                                        .stopPreview(),
+                                    child: const Text('정지'),
+                                  ),
+                                ],
+                              ),
+                              SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                value: _alarmSettings.vibrationEnabled,
+                                onChanged: (value) => setState(() {
+                                  _alarmSettings = _alarmSettings.copyWith(
+                                    vibrationEnabled: value,
+                                  );
+                                }),
+                                title: const Text('진동'),
+                              ),
+                            ],
                           ],
-                        ],
-                      ),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          FilterChip(
-                            selected: _pinned,
-                            onSelected: (value) =>
-                                setState(() => _pinned = value),
-                            avatar: const Icon(
-                              Icons.push_pin_outlined,
-                              size: 16,
-                            ),
-                            label: const Text('상단 고정'),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                    ],
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _busy ? null : () => session.requestExit(),
-                  child: const Text('취소'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton(
-                  onPressed: _busy ? null : _save,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Text('저장'),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: session.status(error: _error),
+            ),
+            const Divider(height: 1),
+            RichNoteToolbar(controller: _richController, compact: true),
+          ],
+        ),
       ),
     );
   }
